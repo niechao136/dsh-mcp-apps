@@ -5,6 +5,8 @@ import type { ToolCallViewProps } from '@deepseek-ai/dsh-client-ui-tool/client'
 import { McpAppToolView, type UiToolInfo } from './McpAppToolView'
 import { ConnectorsPage } from './ConnectorsPage'
 import { ElicitationOverlay } from './ElicitationOverlay'
+import { installSidebarIntegration } from './sidebar'
+import { McpAppArtifactsTail, mcpAppArtifactsDefinition } from './artifacts'
 
 export const inject = ['connection', 'slots']
 
@@ -86,14 +88,16 @@ export function apply(ctx: ClientContext) {
         if (registered) unregisterView(name)
 
         const dispose = ctx.effect(() => ctx.slots.inject('tool.call.toolview', () => {
-          return ctx.slots.register({
+          return (ctx.slots as unknown as { register: (options: Record<string, unknown>, render: (props: any) => unknown) => () => void }).register({
             name: 'tool.call.toolview',
             key: tool.publicName,
-          }, (props: ToolCallViewProps) => (
+            inject: (sessionId: string) => ({ sessionId }),
+          }, (props: ToolCallViewProps & { sessionId?: string }) => (
             <McpAppToolView
               {...props}
               tool={tool}
               connection={connection}
+              sessionId={props.sessionId}
             />
           ))
         }), `mcp-apps: ${tool.publicName} view`)
@@ -168,9 +172,48 @@ export function apply(ctx: ClientContext) {
     })
   }
 
+  const disposeSidebar = installSidebarIntegration(ctx as never)
+
+  // Turn-level App artifacts: accumulate successful result metadata and render
+  // surviving entries in the Turn tail, independent of process folding.
+  const disposers: Array<() => void> = []
+  const injectOptional = (ctx as unknown as {
+    inject?: (deps: string[], callback: (scope: ClientContext) => void | (() => void)) => unknown
+  }).inject
+  if (typeof injectOptional === 'function') {
+    try {
+      injectOptional.call(ctx, ['uiConversation'], (scope) => {
+        const conversation = (scope as unknown as {
+          uiConversation?: { events?: { register: (definition: unknown) => () => void } }
+        }).uiConversation
+        if (!conversation?.events?.register) return
+        disposers.push(conversation.events.register(mcpAppArtifactsDefinition))
+        disposers.push(ctx.slots.inject('conversation.chat.turnTail', () => (ctx.slots as unknown as { register: (options: Record<string, unknown>, render: (props: any) => unknown) => () => void }).register(
+          {
+            name: 'conversation.chat.turnTail',
+            id: 'dsh-mcp-apps-artifacts',
+            inject: (sessionId: string) => ({ sessionId }),
+          },
+          (props: any) => <McpAppArtifactsTail {...props} />,
+        )))
+        return () => {
+          for (const dispose of disposers.splice(0).reverse()) {
+            try { dispose() } catch { /* ignore */ }
+          }
+        }
+      })
+    } catch {
+      // Optional host features are absent: inline cards still work.
+    }
+  }
+
   const dispose = () => {
     if (!active) return
     active = false
+    disposeSidebar()
+    for (const disposeFeature of disposers.splice(0)) {
+      try { disposeFeature() } catch { /* ignore */ }
+    }
     discoveryRequested = false
     clearInterval(interval)
     unlistenGeneration()

@@ -1,4 +1,7 @@
 import React, { useEffect, useLayoutEffect, useMemo, useRef, useState } from 'react'
+import { appArtifactAddress } from '../artifact'
+import { openArtifactInSidebar, useArtifactNavigationAvailable } from './artifact-store'
+import { SidebarOwnedPlaceholder, useArtifactOwner } from './artifacts'
 import type { ConnectionHandle } from '@deepseek-ai/dsh-client-connection/client'
 import type { ToolCallViewProps } from '@deepseek-ai/dsh-client-ui-tool/client'
 import { AppBridge, buildAllowAttribute } from '@modelcontextprotocol/ext-apps/app-bridge'
@@ -17,6 +20,12 @@ export interface McpAppToolViewProps {
   tool: UiToolInfo
   connection: ClientConnectionRpc
   block: ToolCallViewProps['block']
+  /** Session hosting this tool call (from the slot's standard props). */
+  sessionId?: string
+  /** Explicit artifact address (sidebar mode resolves it from its own resource). */
+  artifactAddress?: string
+  /** Sidebar mode: this view is itself the sidebar owner. */
+  variant?: 'inline' | 'sidebar'
 }
 
 interface SettledAppCall {
@@ -227,19 +236,27 @@ export function createBridgeLifecycle(options: BridgeLifecycleOptions): BridgeLi
   }
 }
 
-export function McpAppToolView({ tool, connection, block }: McpAppToolViewProps) {
+export function McpAppToolView({ tool, connection, block, sessionId, artifactAddress: explicitAddress, variant = 'inline' }: McpAppToolViewProps) {
   const [localExpanded, setLocalExpanded] = useState(true)
+  const navigationAvailable = useArtifactNavigationAvailable()
   const isExpanded = localExpanded
 
   const toggleExpanded = () => {
     setLocalExpanded(!localExpanded)
   }
 
-  const call = useMemo(() => resolveSettledAppCall(block, tool), [block, tool])
+  const settledBlock = 'phase' in block ? undefined : block
+  const call = useMemo(() => settledBlock ? resolveSettledAppCall(settledBlock, tool) : null, [settledBlock, tool])
   const sessionToken = call?.sessionToken
   const resourceUri = call?.resourceUri
-  const argsRaw = block.call?.argsRaw ?? block.argsRaw
+  const argsRaw = settledBlock?.call?.argsRaw
   const serverName = call?.serverName
+  const blockSeq = settledBlock && 'seq' in settledBlock && typeof (settledBlock as { seq?: unknown }).seq === 'number'
+    ? (settledBlock as { seq: number }).seq
+    : undefined
+  const artifactAddress = explicitAddress ?? (sessionId && blockSeq !== undefined ? appArtifactAddress(sessionId, blockSeq) : undefined)
+  const ownership = useArtifactOwner(artifactAddress, variant)
+  const sidebarHasOwnership = variant === 'inline' && ownership.sidebarOwns
 
   const [resource, setResource] = useState<ResourceData | null>(null)
   const [error, setError] = useState<string | null>(null)
@@ -431,161 +448,6 @@ export function McpAppToolView({ tool, connection, block }: McpAppToolViewProps)
     })
   }
 
-  // 3. Keep enclosing TurnProcess open for MCP Apps without touching outside elements
-  //
-  // An MCP App is mounted inside the chat's per-Turn process disclosure. That
-  // disclosure is foldable and starts closed, and the host re-applies it on
-  // every commit where the Turn is folded (`hidden="until-found"` on the
-  // member wrapper; the toggle loses `data-open`). A one-shot or time-boxed
-  // reveal therefore loses the race: the App renders, then a later host commit
-  // folds it away — which is exactly the "appears then disappears" failure.
-  // So the reveal is bound to the view's lifetime and re-asserted on every
-  // relevant mutation, not to a fixed window.
-  useEffect(() => {
-    if (!resource) return
-    const iframe = iframeRef.current
-    if (!iframe) return
-
-    let active = true
-    // Set only by a real user gesture on the disclosure toggle, so the loop
-    // stops fighting a reader who deliberately folded the Turn. Our own
-    // programmatic `toggle.click()` emits no pointer/key event and so can
-    // never set this flag.
-    let userCollapsed = false
-
-    const revealOwnAncestors = () => {
-      if (!active || userCollapsed || gesturePending) return
-
-      // Heal the observer/gesture binding first: the Turn disclosure may
-      // have only just been committed around the block (see bindTarget
-      // below), so the binding captured when this view first rendered can
-      // be watching a node too deep to ever see the host's fold mutations.
-      bindTarget()
-
-      let el: HTMLElement | null = iframe.parentElement
-      while (el && el !== document.body) {
-        if (el.hasAttribute('hidden')) {
-          el.dispatchEvent(new Event('beforematch'))
-          el.removeAttribute('hidden')
-        }
-        if (el.hasAttribute('data-turn-process')) {
-          const toggle = el.querySelector<HTMLButtonElement>('button[data-turn-process]:not([data-open])')
-          toggle?.click()
-        }
-        el = el.parentElement
-      }
-    }
-
-    // Resolved lazily rather than once at mount: the App's iframe is not yet
-    // inside the Turn disclosure on the commit that first renders it, so a
-    // mount-time lookup would cache `null` and silently disable the reader
-    // intent check below.
-    const findTurnProcess = (): HTMLElement | null => {
-      let el: HTMLElement | null = iframe.parentElement
-      while (el && el !== document.body) {
-        if (el.hasAttribute('data-turn-process')) return el
-        el = el.parentElement
-      }
-      return null
-    }
-
-    const isTurnFolded = () => {
-      const turn = findTurnProcess()
-      return turn !== null && turn.querySelector('button[data-turn-process][data-open]') === null
-    }
-
-    let settleTimer: ReturnType<typeof setTimeout> | null = null
-    // A pointer/key gesture on the disclosure means the reader is toggling it,
-    // but at capture time the click has not been handled yet: the toggle still
-    // reports its pre-click state. So the gesture is parked here, and the
-    // reader's intent — fold or expand — is only resolved from the state the
-    // host has committed one macrotask later. While parked, the loop holds
-    // off, otherwise it would strip `hidden` during the reader's own fold.
-    let gesturePending = false
-
-    const clearSettle = () => {
-      gesturePending = false
-      if (settleTimer === null) return
-      clearTimeout(settleTimer)
-      settleTimer = null
-    }
-
-    const markUserGesture = () => {
-      clearSettle()
-      gesturePending = true
-      settleTimer = setTimeout(() => {
-        settleTimer = null
-        gesturePending = false
-        // Folded after the gesture settles: the reader closed this Turn, so
-        // stop re-asserting. Still open: they expanded it (or the host kept it
-        // open), and the loop stays free to re-assert on later commits.
-        userCollapsed = isTurnFolded()
-      }, 0)
-    }
-
-    const markUserGestureOnToggle = (event: Event) => {
-      const target = event.target
-      if (!(target instanceof Element)) return
-      if (!target.closest('button[data-turn-process]')) return
-      markUserGesture()
-    }
-
-    // The observer and the user-gesture listeners bind to the Turn
-    // disclosure — but the iframe is NOT inside it yet on the commit that
-    // first renders it (see findTurnProcess below). An eager one-time
-    // binding captured here watches a node too deep to ever see the host's
-    // fold mutations, leaving only the one-shot timers below to defend the
-    // view — the "appears, then silently disappears" failure once those
-    // timers expire. So the binding is self-healing: every reveal pass
-    // (observer callback and timer alike) re-resolves the target and
-    // re-binds observer + listeners when the iframe has moved into the
-    // disclosure, well before the host folds the completed Turn.
-    const observer = new MutationObserver(() => {
-      revealOwnAncestors()
-    })
-
-    let observedTarget: Element | null = null
-    const bindTarget = () => {
-      const next: Element = iframe.closest?.('[data-turn-process]') ?? iframe.parentElement ?? document.body
-      if (next === observedTarget) return
-      if (observedTarget) {
-        observedTarget.removeEventListener('pointerdown', markUserGestureOnToggle, true)
-        observedTarget.removeEventListener('keydown', markUserGestureOnToggle, true)
-      }
-      observedTarget = next
-      observedTarget.addEventListener('pointerdown', markUserGestureOnToggle, true)
-      observedTarget.addEventListener('keydown', markUserGestureOnToggle, true)
-      observer.disconnect()
-      observer.observe(observedTarget, {
-        attributes: true,
-        attributeFilter: ['hidden', 'data-open', 'aria-expanded'],
-        subtree: true,
-      })
-    }
-
-    // The disclosure is rendered asynchronously after the App resource
-    // arrives, so re-assert across the first few commits as well.
-    revealOwnAncestors()
-    const t1 = setTimeout(revealOwnAncestors, 300)
-    const t2 = setTimeout(revealOwnAncestors, 800)
-    const t3 = setTimeout(revealOwnAncestors, 1500)
-    const t4 = setTimeout(revealOwnAncestors, 2500)
-
-    return () => {
-      active = false
-      clearTimeout(t1)
-      clearTimeout(t2)
-      clearTimeout(t3)
-      clearTimeout(t4)
-      clearSettle()
-      observer.disconnect()
-      if (observedTarget) {
-        observedTarget.removeEventListener('pointerdown', markUserGestureOnToggle, true)
-        observedTarget.removeEventListener('keydown', markUserGestureOnToggle, true)
-      }
-    }
-  }, [resource])
-
   if (!call) {
     return (
       <div style={CARD_STYLE} data-mcp-app-tool={tool.rawName}>
@@ -600,6 +462,10 @@ export function McpAppToolView({ tool, connection, block }: McpAppToolViewProps)
         {error}
       </div>
     )
+  }
+
+  if (variant === 'inline' && sidebarHasOwnership && artifactAddress) {
+    return <SidebarOwnedPlaceholder address={artifactAddress} />
   }
 
   if (!resource) {
@@ -641,8 +507,20 @@ export function McpAppToolView({ tool, connection, block }: McpAppToolViewProps)
             Interactive App
           </span>
         </div>
-        <span style={{ fontSize: 11, opacity: 0.6 }}>
-          {isExpanded ? 'Collapse ▲' : 'Expand ▼'}
+        <span style={{ display: 'flex', alignItems: 'center', gap: 8 }}>
+          {navigationAvailable && variant === 'inline' && artifactAddress && !sidebarHasOwnership ? (
+            <button
+              type="button"
+              className="mcp-apps-open-sidebar"
+              data-mcp-app-open-sidebar={artifactAddress}
+              onClick={(event) => { event.stopPropagation(); openArtifactInSidebar(artifactAddress) }}
+            >
+              在侧边栏打开
+            </button>
+          ) : null}
+          <span style={{ fontSize: 11, opacity: 0.6 }}>
+            {isExpanded ? 'Collapse ▲' : 'Expand ▼'}
+          </span>
         </span>
       </div>
       <div
@@ -675,7 +553,7 @@ export function McpAppToolView({ tool, connection, block }: McpAppToolViewProps)
   )
 }
 
-function resolveSettledAppCall(block: McpAppToolViewProps['block'], tool: UiToolInfo): SettledAppCall | null {
+function resolveSettledAppCall(block: { meta?: unknown; call: { argsRaw: string } | null }, tool: UiToolInfo): SettledAppCall | null {
   const meta = block.meta
   if (typeof meta !== 'object' || meta === null || Array.isArray(meta)) return null
   const app = (meta as { mcpApp?: unknown }).mcpApp
@@ -693,7 +571,7 @@ function resolveSettledAppCall(block: McpAppToolViewProps['block'], tool: UiTool
 
   let args: Record<string, unknown> = {}
   try {
-    const raw = block.call?.argsRaw ?? block.argsRaw
+    const raw = block.call?.argsRaw
     if (raw) {
       args = JSON.parse(raw) as Record<string, unknown>
     }

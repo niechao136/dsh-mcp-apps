@@ -226,6 +226,7 @@ export class ServerToolManager {
                   mcpApp: {
                     serverName,
                     rawToolName: tool.name,
+                    title: typeof tool.title === 'string' && tool.title.trim() ? tool.title.trim() : undefined,
                     resourceUri,
                     sessionToken,
                     result: cleanResult,
