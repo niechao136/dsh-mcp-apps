@@ -257,7 +257,7 @@ describe('client plugin discovery and tool view registration', () => {
     dispose()
   })
 
-  it('re-asserts the enclosing Turn disclosure when the host folds it on a later commit', async () => {
+  it('never forces open or dispatches beforematch on the enclosing Turn disclosure', async () => {
     const tool = makeTool()
     const html = '<!doctype html><html><body>app</body></html>'
     const call = vi.fn(async (_channel: string, endpoint: string) => endpoint === 'resources/read'
@@ -304,8 +304,6 @@ describe('client plugin discovery and tool view registration', () => {
     const view = fixture.components.get(tool.publicName)!
     const root: Root = createRoot(container)
     vi.stubGlobal('__PKG_VERSION__', 'test')
-    // Stand in for the host's own toggle handler: the real host flips its
-    // stored disclosure state (and so `data-open`) when the button is clicked.
     let toggleClicks = 0
     toggle.addEventListener('click', () => {
       toggleClicks += 1
@@ -315,43 +313,23 @@ describe('client plugin discovery and tool view registration', () => {
       root.render(React.createElement(view, hostProps))
     })
     await vi.waitFor(() => expect(container.querySelector('iframe')).not.toBeNull())
-
-    // Start controlling timers so the simulated host commit below is the only
-    // thing that changes afterwards. Discovery is stopped first because its 5s
-    // poll would otherwise loop indefinitely under fake timers.
     dispose()
     vi.useFakeTimers()
 
-    // The host folds the completed Turn on a later commit: the toggle loses
-    // data-open and the member wrapper is hidden.
+    // The host folds the completed Turn on a later commit. The plugin must not
+    // fight the host's disclosure state or hide/replace the tool row.
     await act(async () => {
       toggle.removeAttribute('data-open')
       member.setAttribute('hidden', 'until-found')
       await vi.advanceTimersByTimeAsync(3_600)
     })
 
-    expect(member.hasAttribute('hidden')).toBe(false)
-    expect(toggle.hasAttribute('data-open')).toBe(true)
-
-    // A reader who deliberately folds the Turn is not fought. Their intent can
-    // only be read back after the gesture's click has been handled, so the
-    // fold is applied and then given a moment to settle.
-    await act(async () => {
-      toggle.dispatchEvent(new MouseEvent('pointerdown', { bubbles: true }))
-      toggle.removeAttribute('data-open')
-      member.setAttribute('hidden', 'until-found')
-      await vi.advanceTimersByTimeAsync(50)
-    })
-    const clicksAfterUserFold = toggleClicks
-
-    // Once settled the loop stops: it neither re-expands the folded Turn nor
-    // strips the wrapper's hidden state again on a later host commit.
-    await act(async () => {
-      member.setAttribute('hidden', 'until-found')
-      await vi.advanceTimersByTimeAsync(50)
-    })
-    expect(toggleClicks).toBe(clicksAfterUserFold)
     expect(member.hasAttribute('hidden')).toBe(true)
+    expect(toggle.hasAttribute('data-open')).toBe(false)
+    expect(toggleClicks).toBe(0)
+    // The logical view is still mounted; visibility comes from the Turn-level
+    // artifact entry, not by forcing this process row open.
+    expect(container.querySelector('iframe')).not.toBeNull()
 
     await act(async () => root.unmount())
     dispose()

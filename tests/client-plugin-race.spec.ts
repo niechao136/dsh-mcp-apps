@@ -51,15 +51,8 @@ function makeContext(call: ReturnType<typeof vi.fn>) {
   return { context, components }
 }
 
-describe('reveal loop vs. the real host commit order', () => {
-  afterEach(() => {
-    document.body.innerHTML = ''
-    vi.unstubAllGlobals()
-    vi.useRealTimers()
-    vi.restoreAllMocks()
-  })
-
-  it('re-asserts after the host folds a turn whose disclosure was committed around the block later', async () => {
+describe('turn disclosure commit order', () => {
+  it('leaves the host disclosure alone when the block moves into it and the turn folds', async () => {
     const tool = makeTool()
     const html = '<!doctype html><html><body>app</body></html>'
     const call = vi.fn(async (_channel: string, endpoint: string) => endpoint === 'resources/read'
@@ -69,9 +62,6 @@ describe('reveal loop vs. the real host commit order', () => {
     const dispose = apply(fixture.context as never)
     await vi.waitFor(() => expect(fixture.components.get(tool.publicName)).toBeDefined())
 
-    // The turn disclosure exists in the flow, but the tool block (and thus
-    // the view container) is NOT inside it yet — mirroring the real host,
-    // which commits the disclosure around the block on a later commit.
     const turn = document.createElement('div')
     turn.setAttribute('data-turn-process', 'turn-1')
     const toggle = document.createElement('button')
@@ -80,15 +70,8 @@ describe('reveal loop vs. the real host commit order', () => {
     const member = document.createElement('div')
     turn.append(toggle, member)
     document.body.appendChild(turn)
-
     const container = document.createElement('div')
-    document.body.appendChild(container) // outside the disclosure for now
-    // The reveal loop under test is insensitive to iframe load events.
-    // Swallow them in the capture phase so jsdom's about:blank + srcDoc
-    // double-load (a jsdom-only artifact — Chromium collapses it to a
-    // single load because srcDoc is assigned before the first load task
-    // runs) cannot trip the component's navigation guard and unmount the
-    // view under test.
+    document.body.appendChild(container)
     container.addEventListener('load', (event) => event.stopPropagation(), true)
 
     const hostProps = {
@@ -123,38 +106,23 @@ describe('reveal loop vs. the real host commit order', () => {
       toggle.setAttribute('data-open', '')
     })
 
-    // 1. The view mounts and its resource resolves while the block is still
-    //    outside the disclosure — the reveal effect binds now, to a node
-    //    too deep to see the host's later fold mutations.
     await act(async () => {
       root.render(React.createElement(view, hostProps))
     })
     await vi.waitFor(() => expect(container.querySelector('iframe')).not.toBeNull())
 
-    // 2. The host commits the disclosure around the block, then real time
-    //    passes: the one-shot reveal timers (300–2500 ms) fire and, with
-    //    the self-healing binding, each pass re-resolves the target and
-    //    re-binds the observer to the now-enclosing disclosure. (The
-    //    turn-end fold in the real host lands several seconds after the
-    //    resource loads — after these timers.)
     member.appendChild(container)
     dispose()
     await act(async () => {
-      await new Promise((resolve) => setTimeout(resolve, 2_600))
-    })
-
-    // 3. The host folds the completed turn on a later commit.
-    await act(async () => {
       toggle.removeAttribute('data-open')
       member.setAttribute('hidden', 'until-found')
-      await new Promise((resolve) => setTimeout(resolve, 100))
+      await new Promise((resolve) => setTimeout(resolve, 300))
     })
 
-    // The loop must re-assert: wrapper un-hidden, toggle re-opened.
-    // A failure here is the "appears then silently disappears" regression.
-    expect(member.hasAttribute('hidden')).toBe(false)
-    expect(toggle.hasAttribute('data-open')).toBe(true)
-    expect(toggleClicks).toBeGreaterThan(0)
+    expect(member.hasAttribute('hidden')).toBe(true)
+    expect(toggle.hasAttribute('data-open')).toBe(false)
+    expect(toggleClicks).toBe(0)
+    expect(container.querySelector('iframe')).not.toBeNull()
 
     await act(async () => root.unmount())
   })
