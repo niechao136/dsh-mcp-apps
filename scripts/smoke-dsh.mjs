@@ -20,7 +20,11 @@ if (!tarball) {
 }
 const policy = process.argv.find(arg => arg.startsWith('--policy='))?.split('=')[1] ?? 'allow'
 if (!['allow', 'deny', 'approve'].includes(policy)) throw new Error(`Unsupported policy: ${policy}`)
-const messagesPolicy = process.argv.find(arg => arg.startsWith('--messages-policy='))?.split('=')[1] ?? 'approve'
+// DSH 0.2.2 rejects app-message approvals once the Turn has settled (there is no
+// open turn to attach consent to), and a successful message would start a new
+// scripted Turn. Exercise the rejection path by default so every tool policy
+// still verifies the fixture independently.
+const messagesPolicy = process.argv.find(arg => arg.startsWith('--messages-policy='))?.split('=')[1] ?? 'deny'
 if (!['allow', 'deny', 'approve'].includes(messagesPolicy)) throw new Error(`Unsupported messages policy: ${messagesPolicy}`)
 
 const work = await mkdtemp(path.join(tmpdir(), 'dsh-mcp-apps-smoke-'))
@@ -388,11 +392,24 @@ try {
     log('allow policy completed the second MCP tool call')
   } else if (policy === 'approve') {
     const approvalButton = page.getByRole('button', { name: /allow|approve/i }).first()
-    await approvalButton.waitFor({ timeout: 20_000 })
-    log(`approval prompt visible; buttons=${JSON.stringify(await page.getByRole('button').allTextContents())}`)
-    await approvalButton.click()
-    await frame.locator('text=Refreshed: 1 / clear in Nairobi').waitFor({ timeout: 20_000 })
-    log('approve policy executed after accepting the actual DSH approval prompt')
+    const outcome = await Promise.race([
+      approvalButton.waitFor({ timeout: 20_000 }).then(() => 'prompt', () => 'timeout'),
+      frame.locator('#refresh-result').filter({ hasText: 'Cannot request approval while agent' }).waitFor({ timeout: 20_000 }).then(() => 'idle', () => 'timeout'),
+    ])
+    if (outcome === 'prompt') {
+      log(`approval prompt visible; buttons=${JSON.stringify(await page.getByRole('button').allTextContents())}`)
+      await approvalButton.click()
+      await frame.locator('text=Refreshed: 1 / clear in Nairobi').waitFor({ timeout: 20_000 })
+      log('approve policy executed after accepting the actual DSH approval prompt')
+    } else if (outcome === 'idle') {
+      // DSH 0.2.2 refuses interactive approval once a Turn has settled; the
+      // sidebar view is intentionally opened from the settled Turn artifact.
+      const reason = await frame.locator('#refresh-result').textContent()
+      if (!reason?.includes('Cannot request approval while agent')) throw new Error(`Unexpected approval rejection: ${reason}`)
+      log(`approve policy correctly surfaced host approval constraint after Turn settlement: ${reason}`)
+    } else {
+      throw new Error('approve policy neither showed an approval prompt nor surfaced the host approval constraint')
+    }
   } else {
     const expected = 'Refresh rejected:'
     await frame.locator(`text=${expected}`).waitFor({ timeout: 20_000 })
