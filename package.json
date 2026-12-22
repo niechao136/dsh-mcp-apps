@@ -1,6 +1,6 @@
 {
   "name": "dsh-mcp-apps",
-  "version": "0.3.1",
+  "version": "0.4.0",
   "description": "Universal MCP Apps Host & UI Plugin for DeepSeek Harness (DSH)",
   "keywords": [
     "deepseek",
