@@ -6,6 +6,22 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 
 ## [Unreleased]
 
+### Added
+
+- **MCP skills auto-import (SEP-2640).** Servers advertising `io.modelcontextprotocol/skills` contribute their catalog through a per-connection DSH skill provider (source `mcp`, rank `700`, local skills keep priority). Discovery uses `skills/list` full paging, `skills/get` refresh, `resources/read` plus sha256 size/digest verification, and `resources/directory/read` for `dynamic` resource lists. Providers and catalogs are dropped with the connection.
+- **MCP server instructions.** `initialize` instructions are injected as an attributed `mcp:<serverName>` system-prompt section (`MCP_SERVERS` order, literal text, max 32768 UTF-8 bytes). Over-limit instructions are not truncated or injected; the connection stays usable and a categorized diagnostic is shown. Disconnecting/removing retires the section.
+- **Turn-level MCP App artifacts and right-sidebar tabs.** Successful App results in `tool/result` events become turn artifacts (rebuilt from persisted events, independent of process folding), and open in the host's own right sidebar via the canonical `dsh-resource://mcp-app/<sessionId>/<resultSeq>` address. One active bridge per result; inline cards show a placeholder while sidebar-owned.
+- **Categorized diagnostics.** Server status/tool drawer shows imported skill count and concise skill/instructions errors without leaking bodies, arguments, results or tokens.
+
+### Changed
+
+- **FORCED-REVEAL REMOVED.** The client no longer dispatches `beforematch` or forces enclosing Turn process rows open. The regression tests now assert the host disclosure is left untouched and that visibility comes from Turn artifacts.
+- **DSH baseline moved to `0.2.2-rc.5`.** Peer/dev ranges updated; `@modelcontextprotocol/core` supplies the official skills extension constants and schemas.
+
+### Notes
+
+- **Do not configure the same server in both `dsh-mcp-client` and `dsh-mcp-apps`.** Both publish `mcp:<serverName>` instruction sections and neither relies on host merge/override deduplication. Keep one adapter per server.
+
 ### Changed
 
 - **The hosted demo's access tokens are stateless.** `/token` issues HMAC-signed tokens (`TOKEN_SECRET`) and stores nothing, so one visitor can no longer exhaust a shared token store; only a revoked token is recorded, in its own Durable Object, until it would have expired.

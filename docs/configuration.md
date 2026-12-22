@@ -196,3 +196,28 @@ Because `0.2.3+` automatically inserts `id: mcp-apps`, keeping an old `- insert:
    ```bash
    pnpm dlx @deepseek-ai/dsh@0.2.1-rc.5 --profile web --dump-config
    ```
+
+
+---
+
+## Fork enhancements: MCP skills, instructions, and App artifacts
+
+Target baseline: DSH `0.2.2-rc.5`.
+
+### MCP skills auto-import (SEP-2640)
+
+A connected server that advertises `capabilities.extensions["io.modelcontextprotocol/skills"]` is exposed as a DSH skill provider named `mcp-apps:<serverName>`. Candidates use source `mcp`, rank `700` (lower-priority than local sources; local skills with the same name win), an invocation policy allowing model and user invocation, and an opaque resource base. Only protocol calls are used: `skills/list` (all pages; cursor cycles/duplicates reject the whole catalog), `skills/get`, `resources/read`, and `resources/directory/read` for `dynamic` skill resources. Skill bodies are never written to disk or injected into every prompt; they load when the skill is invoked. The catalog and provider belong to one connection generation and are dropped on reconnect/disable/remove/unload. Servers without the extension are never queried.
+
+### MCP server instructions
+
+`initialize` instructions are rendered literally (no interpolation) as a `mcp:<serverName>` system-prompt section in `MCP_SERVERS` order, prefixed with `### MCP server: <serverName>` and separated by a blank line. Empty/whitespace instructions produce no section. The attributed text is limited to 32768 UTF-8 bytes. **Difference from the official client:** over-limit instructions are not truncated or injected and do not reject the connection; the server remains usable and the status view reports `Instructions: instructions 超过长度上限` (English: limit exceeded). On disconnect/remove the section is retired (no stale text), and reconnecting uses only the new connection's instructions.
+
+**Do not configure the same MCP server in both `@deepseek-ai/dsh-mcp-client` and `dsh-mcp-apps`.** Both register `mcp:<serverName>`. The plugin does not inspect, copy, or delete another plugin's section, and it cannot reliably verify duplicate configuration; keep one adapter per server. Existing tools/resources/UI are unaffected.
+
+### Turn-level App artifacts and right-sidebar view
+
+Every successful `tool/result` event carrying `_meta.mcpApp` metadata (server, raw tool, UI resource URI) contributes one Turn artifact entry; failed, text-only and non-UI results contribute none. Entries are rebuilt from persisted session events, survive process-row folding in every Work details mode, and are ordered by result sequence.
+
+Addresses have the canonical form `dsh-resource://mcp-app/<encodeURIComponent(sessionId)>/<resultSeq>` and contain no tokens, arguments, titles, results or tool names. Inline card and Turn entry produce the same address for the same result; opening the sidebar transfers ownership of that address to the sidebar tab and leaves an in-place placeholder in the inline card, so at most one interactive bridge is active. Closing the tab releases ownership. Historical or restored tabs resolve the exact event from session history; a missing result, expired App session, removed server or unavailable host capability shows an unavailable message and does not replay tool calls or create tokens.
+
+**Host capability degradation:** when the host lacks `sidebarRight`, `sidebarRightTabs`, `resources`, `remote`, `uiConversation` or the corresponding slots, the plugin logs/records one categorized diagnostic and keeps inline cards working; the sidebar button is hidden. No private DOM structure is used.

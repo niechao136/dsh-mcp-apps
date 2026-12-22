@@ -21,7 +21,8 @@ English | [简体中文](README.zh-CN.md)
 
 ## Features
 
-- **Interactive MCP Apps (`ui://`)**: Renders tools declaring `_meta.ui.resourceUri` ([MCP Apps](https://modelcontextprotocol.io/extensions/apps/overview), SEP-1865) as sandboxed iframes with auto-generated CSP, `Interactive App` badge, and anti-collapse behavior.
+- **Interactive MCP Apps (`ui://`)**: Renders tools declaring `_meta.ui.resourceUri` ([MCP Apps](https://modelcontextprotocol.io/extensions/apps/overview), SEP-1865) as sandboxed iframes with auto-generated CSP and an `Interactive App` badge. In DSH `0.2.2-rc.5` each successful App result is also a Turn-level artifact entry and can be opened in the host's right sidebar; process-row folding no longer hides it.
+- **MCP Skills & server instructions**: Auto-discovers the `io.modelcontextprotocol/skills` extension (SEP-2640) from connected servers as read-only DSH skills (latched to each connection), and injects each server's `initialize` instructions as an attributed system-prompt section. See [Fork enhancements](docs/configuration.md#fork-enhancements-mcp-skills-instructions-and-app-artifacts).
 - **Built-in MCP Servers UI**: Add, probe, edit, hot-reload, and inspect remote MCP servers directly from **Plugins → MCP Servers** (or **Plugins → `dsh-mcp-apps`**) without restarting DSH.
 - **App actions (`tools/call` & `ui/message`)**: Gated per server via `allowAppToolCalls` (default `'deny'`) and `allowAppMessages` (default `'approve'`, with provenance stamping and rate limits).
 - **MCP Elicitation (`form` + `url`)**: Supports [MCP Elicitation (`2025-11-25`)](https://modelcontextprotocol.io/specification/2025-11-25/client/elicitation) prompts in a host-wide overlay (`shell.overlay`) plus automatic single retry on `-32042` (`UrlElicitationRequired`).
@@ -40,18 +41,19 @@ English | [简体中文](README.zh-CN.md)
 | MCP Tasks (`enableTasks` + cancel) | Yes | No |
 | Per-server app action gating | Yes | N/A |
 | Headless / `tui` profile safe | Yes | Yes |
-| Targets DSH `^0.2.1-rc.5` | Yes | Yes |
+| MCP skills auto-import (SEP-2640) | Yes | No |
+| Turn-level App artifacts + right-sidebar view | Yes | No |
+| Targets DSH `^0.2.2-rc.5` | Yes | Yes |
 
-Compared against `@deepseek-ai/dsh-mcp-client` `0.2.1-rc.5`, the version matching this plugin's DSH peer range; `0.2.2-rc.5` (npm `next`) has the same gaps. Checked 2026-12-02.
+Compared against `@deepseek-ai/dsh-mcp-client` `0.2.2-rc.5`.
 
 ## Requirements
 
 - Node.js `>= 22` and Cordis `>= 4.0.2`
-- DSH matching `^0.2.1-rc.5` (`>=0.2.1-rc.5 <0.3.0`) for `0.2.5+` — web profile required for iframe UI. See [docs/dsh-compatibility.md](docs/dsh-compatibility.md).
+- DSH matching `^0.2.2-rc.5` (`>=0.2.2-rc.5 <0.3.0`) for this fork — web profile required for iframe UI. See [docs/dsh-compatibility.md](docs/dsh-compatibility.md).
 
 | `dsh-mcp-apps` | Requires DSH |
 | :--- | :--- |
-| `0.2.5+` | `^0.2.1-rc.5` (`>=0.2.1-rc.5 <0.3.0`) |
 | `0.2.2` – `0.2.4` | `^0.1.7-rc.2` (`>=0.1.7-rc.2 <0.2.0`) |
 | `<= 0.2.1` | `0.1.5-rc.x` |
 

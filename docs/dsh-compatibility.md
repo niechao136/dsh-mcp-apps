@@ -1,5 +1,7 @@
 # DSH compatibility baseline
 
+> **Fork baseline (2026-12-22):** this fork targets DSH `0.2.2-rc.5`; peer/dev ranges in `package.json` were raised to `^0.2.2-rc.5` / `0.2.2-rc.5`. The historical notes below describe the original `0.2.1-rc.5` baseline. New optional extension points used by the fork (`systemPrompt`, `skills`, `sidebarRight`, `sidebarRightTabs`, `resources`, `uiConversation`, `remote`) are all present in `0.2.2-rc.5` and are injected optionally so headless or reduced hosts degrade with one categorized diagnostic instead of failing to start. See [configuration.md](configuration.md) for the duplicate-server constraint with `dsh-mcp-client` and the over-limit instructions behavior difference.
+
 ## Candidate release
 
 The compatibility candidate for this plugin is DSH `0.2.1-rc.5` with Cordis `4.0.5`, matching the peer contract of the `@deepseek-ai/dsh-*` service packages this plugin depends on (`dsh-agent`, `dsh-client-connection`, `dsh-client-ui-tool`, `dsh-llm`, `dsh-subprocess`, `dsh-user-approval`, and optional `dsh-client-ui-plugin-manager` all publish `0.2.1-rc.5`). This baseline was verified against the DSH `0.2.1-rc.5` runtime shipped inside the DeepSeek Harness desktop application bundle (`DeepSeek Harness.app/Contents/Resources/app.asar`, `dsh/` checkout; Node 24.21.0, pnpm 11.28.5 per its `runtime/versions.json`).
