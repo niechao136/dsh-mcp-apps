@@ -181,13 +181,19 @@ export function apply(ctx: ClientContext) {
   }).inject
   if (typeof injectOptional === 'function') {
     try {
-      injectOptional.call(ctx, ['uiConversation'], (scope) => {
+      injectOptional.call(ctx, ['uiConversation', 'slots'], (scope) => {
         const conversation = (scope as unknown as {
           uiConversation?: { events?: { register: (definition: unknown) => () => void } }
         }).uiConversation
-        if (!conversation?.events?.register) return
+        const scopedSlots = (scope as unknown as {
+          slots: {
+            inject: (name: string, callback: () => (() => void)) => () => void
+            register: (options: Record<string, unknown>, render: (props: any) => unknown) => () => void
+          }
+        }).slots
+        if (!conversation?.events?.register || !scopedSlots) return
         disposers.push(conversation.events.register(mcpAppArtifactsDefinition))
-        disposers.push(ctx.slots.inject('conversation.chat.turnTail', () => (ctx.slots as unknown as { register: (options: Record<string, unknown>, render: (props: any) => unknown) => () => void }).register(
+        disposers.push(scopedSlots.inject('conversation.chat.turnTail', () => scopedSlots.register(
           {
             name: 'conversation.chat.turnTail',
             id: 'dsh-mcp-apps-artifacts',

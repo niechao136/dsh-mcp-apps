@@ -125,9 +125,11 @@ export function mcpAppResourceProvider(remote: RemoteLike): ResourceProvider<'mc
                 targetCallId = toolCallIdOf(event)
               }
             }
-            if (targetCallId !== undefined && targetMeta && toolInput === undefined) {
-              const args = argsOf(event, targetCallId)
-              if (args !== undefined) toolInput = args
+          }
+          if (targetCallId !== undefined && toolInput === undefined) {
+            for (const record of page.records) {
+              const args = argsOf(record.event, targetCallId)
+              if (args !== undefined) { toolInput = args; break }
             }
           }
           // Stop once the target and its paired call arguments were seen, or
@@ -175,10 +177,10 @@ const PaneContext = React.createContext<ClientConnectionRpc | undefined>(undefin
 /** Tab pane body: `useResource` comes from the host's global standard props. */
 export function McpAppArtifactTab(props: {
   sessionId?: string
-  hooks?: { tabInfo?: () => { tab?: { contentId?: string; address?: string; navigation?: { address?: string } } } }
+  useTabInfo?: () => { tab?: { contentId?: string; address?: string; navigation?: { address?: string } } }
   useResource?: <P extends string>(address: string) => { status?: string; value?: AppArtifactResource; failure?: { message?: string } }
 }): React.ReactElement {
-  const info = props.hooks?.tabInfo?.()
+  const info = props.useTabInfo?.()
   const address = info?.tab?.navigation?.address ?? info?.tab?.contentId ?? info?.tab?.address ?? ''
   const parsed = parseAppArtifactAddress(address)
   const snapshot = props.useResource?.<'mcp-app'>(address)
@@ -246,7 +248,7 @@ export function installSidebarIntegration(ctx: Context): () => void {
   }).inject
   if (!connection) { warnMissingSidebar('connection'); return () => {} }
   if (typeof inject !== 'function') { warnMissingSidebar('optional injection'); return () => {} }
-  inject.call(ctx, ['sidebarRight', 'sidebarRightTabs', 'resources', 'remote'], (scope: Context) => {
+  inject.call(ctx, ['sidebarRight', 'sidebarRightTabs', 'resources', 'remote', 'remote.session', 'slots'], (scope: Context) => {
     if (disposed) return
     const scoped = scope as unknown as {
       sidebarRight: { openResource: (address: string, options?: unknown) => unknown; focusResource?: (address: string) => unknown }
