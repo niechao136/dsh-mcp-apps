@@ -43,6 +43,8 @@ import {
 } from './remote'
 import { OAuthTokenStore } from './oauth-token-store'
 import { OAuthLoopback, type OAuthCallbackHandler } from './oauth-loopback'
+import { ServerDiagnostics } from '../diagnostics'
+import { CapabilityBridges } from '../capabilities'
 import { ClientCredentialsOAuthProvider, RemoteOAuthProvider } from './oauth-provider'
 
 /** Replacement text for a redacted secret or a stripped URL query/fragment/userinfo. */
@@ -237,6 +239,9 @@ export interface ServerStatus {
   connected: boolean
   toolCount: number
   uiToolCount: number
+  skillCount?: number
+  skillError?: string
+  instructionsError?: string
   lastError?: string
   tools?: ToolSummary[]
   source: 'yaml' | 'ui'
@@ -289,6 +294,9 @@ export class ServerPool {
   private startupTasks = new Map<string, Promise<void>>()
   /** Last connect/reconnect failure message per server, cleared on the next successful connect. Never holds env/headers/args. */
   private lastErrors = new Map<string, string>()
+  private connectionGenerations = new Map<string, number>()
+  readonly diagnostics = new ServerDiagnostics()
+  private capabilityBridges: CapabilityBridges | undefined
   private oauthTokenStore = new OAuthTokenStore()
   private oauthProviders = new Map<string, RemoteOAuthProvider>()
   private oauthCallbackHandler: OAuthCallbackHandler | undefined
@@ -317,6 +325,7 @@ export class ServerPool {
     this.elicitation = elicitation
     this.sessionStore = sessionStore
     this.taskStore = taskStore
+    this.capabilityBridges = new CapabilityBridges(ctx, this.diagnostics)
   }
 
   private withServerLock<T>(serverName: string, fn: () => Promise<T>): Promise<T> {
@@ -497,6 +506,9 @@ export class ServerPool {
     })
 
     await this.refreshTools(serverName, client)
+    const generation = (this.connectionGenerations.get(serverName) ?? 0) + 1
+    this.connectionGenerations.set(serverName, generation)
+    this.capabilityBridges?.bind(serverName, generation, client, signal)
     this.lastErrors.delete(serverName)
   }
 
@@ -619,6 +631,9 @@ export class ServerPool {
         connected: this.servers.has(name),
         toolCount,
         uiToolCount,
+        skillCount: this.diagnostics.snapshot(name).skillCount,
+        skillError: this.diagnostics.snapshot(name).skillError,
+        instructionsError: this.diagnostics.snapshot(name).instructionsError,
         lastError: this.lastErrors.get(name),
         tools: this.toolManager.getToolSummaries(name),
         source,
@@ -764,6 +779,7 @@ export class ServerPool {
     this.elicitation?.cancelServer(serverName)
     this.toolManager.evictServer(serverName)
     this.servers.delete(serverName)
+    this.capabilityBridges?.disconnect(serverName, this.connectionGenerations.get(serverName))
     this.scheduleReconnect(serverName)
   }
 
@@ -1121,6 +1137,7 @@ export class ServerPool {
     }
 
     this.elicitation?.cancelServer(serverName)
+    this.capabilityBridges?.disconnect(serverName, this.connectionGenerations.get(serverName))
     this.toolManager.evictServer?.(serverName)
     this.sessionStore?.evictServer(serverName)
     this.taskStore?.cancelServer(serverName)
@@ -1194,6 +1211,9 @@ export class ServerPool {
     return this.withServerLock(serverName, async () => {
       await this.stopServerLocked(serverName)
       delete this.config.servers[serverName]
+      this.capabilityBridges?.remove(serverName)
+      this.connectionGenerations.delete(serverName)
+      this.diagnostics.clearServer(serverName)
       this.clearOAuthState(serverName)
     })
   }
@@ -1262,7 +1282,9 @@ export class ServerPool {
       this.toolManager.evictServer?.(name)
       this.sessionStore?.evictServer(name)
       this.taskStore?.cancelServer(name)
+      this.capabilityBridges?.disconnect(name, this.connectionGenerations.get(name))
     }
     this.servers.clear()
+    this.capabilityBridges?.dispose()
   }
 }

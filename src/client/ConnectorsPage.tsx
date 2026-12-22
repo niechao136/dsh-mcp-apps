@@ -747,7 +747,10 @@ function ConnectorRow({
               <span style={MUTED_CELL_STYLE}>
                 {server.toolCount} {server.toolCount === 1 ? 'tool' : 'tools'}
                 {server.uiToolCount > 0 ? ` (${server.uiToolCount} UI)` : ''}
+                {server.skillCount !== undefined ? ` · ${server.skillCount} skills` : ''}
               </span>
+              {server.skillError ? <span title={server.skillError} style={{ color: 'var(--dsw-alias-state-warning-primary, #b54708)', fontSize: 12 }}>Skill: {server.skillError}</span> : null}
+              {server.instructionsError ? <span title={server.instructionsError} style={{ color: 'var(--dsw-alias-state-warning-primary, #b54708)', fontSize: 12 }}>Instructions: {server.instructionsError}</span> : null}
             </span>
           ) : (
             <span style={{ display: 'inline-flex', alignItems: 'center', gap: 6 }}>

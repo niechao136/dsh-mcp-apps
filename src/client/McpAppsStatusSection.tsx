@@ -38,6 +38,9 @@ export interface ServerStatus {
   connected: boolean
   toolCount: number
   uiToolCount: number
+  skillCount?: number
+  skillError?: string
+  instructionsError?: string
   lastError?: string
   tools?: ToolSummary[]
   source?: ServerSource
@@ -147,6 +150,9 @@ export function parseServerStatus(value: unknown): ServerStatus | null {
     connected: item.connected,
     toolCount: item.toolCount,
     uiToolCount: item.uiToolCount,
+    skillCount: typeof item.skillCount === 'number' ? item.skillCount : undefined,
+    skillError: typeof item.skillError === 'string' ? item.skillError : undefined,
+    instructionsError: typeof item.instructionsError === 'string' ? item.instructionsError : undefined,
     lastError: typeof item.lastError === 'string' ? item.lastError : undefined,
     tools,
     source,
@@ -494,6 +500,21 @@ function ServerRow({ server, tasks, connection, onRefresh, isExpanded, onToggle 
         <span style={MUTED_TEXT_STYLE}>
           {server.toolCount} tools ({server.uiToolCount} UI)
         </span>
+        {server.skillCount !== undefined ? (
+          <span style={MUTED_TEXT_STYLE} data-mcp-apps-skill-count={server.skillCount}>
+            {server.skillCount} skills
+          </span>
+        ) : null}
+        {server.skillError ? (
+          <span style={ERROR_TEXT_STYLE} data-mcp-apps-skill-error title={server.skillError}>
+            Skills: {server.skillError}
+          </span>
+        ) : null}
+        {server.instructionsError ? (
+          <span style={ERROR_TEXT_STYLE} data-mcp-apps-instructions-error title={server.instructionsError}>
+            Instructions: {server.instructionsError}
+          </span>
+        ) : null}
         {tasks.length > 0 ? (
           <span style={TASK_BADGE_STYLE} data-mcp-apps-task-count={tasks.length}>
             {tasks.length} running
