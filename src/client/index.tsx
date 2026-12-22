@@ -91,7 +91,6 @@ export function apply(ctx: ClientContext) {
           return (ctx.slots as unknown as { register: (options: Record<string, unknown>, render: (props: any) => unknown) => () => void }).register({
             name: 'tool.call.toolview',
             key: tool.publicName,
-            inject: (sessionId: string) => ({ sessionId }),
           }, (props: ToolCallViewProps & { sessionId?: string }) => (
             <McpAppToolView
               {...props}
@@ -192,7 +191,6 @@ export function apply(ctx: ClientContext) {
           {
             name: 'conversation.chat.turnTail',
             id: 'dsh-mcp-apps-artifacts',
-            inject: (sessionId: string) => ({ sessionId }),
           },
           (props: any) => <McpAppArtifactsTail {...props} />,
         )))
