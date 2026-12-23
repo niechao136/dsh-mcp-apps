@@ -1,6 +1,6 @@
 {
-  "name": "dsh-mcp-apps",
-  "version": "0.4.0",
+  "name": "@niechao136/dsh-mcp-apps",
+  "version": "0.4.1",
   "description": "Universal MCP Apps Host & UI Plugin for DeepSeek Harness (DSH)",
   "keywords": [
     "deepseek",
@@ -14,14 +14,14 @@
     "modelcontextprotocol",
     "sep-1865"
   ],
-  "author": "katticot",
-  "homepage": "https://github.com/katticot/dsh-mcp-apps#readme",
+  "author": "katticot (original); niechao136 (fork)",
+  "homepage": "https://github.com/niechao136/dsh-mcp-apps#readme",
   "repository": {
     "type": "git",
-    "url": "git+https://github.com/katticot/dsh-mcp-apps.git"
+    "url": "git+https://github.com/niechao136/dsh-mcp-apps.git"
   },
   "bugs": {
-    "url": "https://github.com/katticot/dsh-mcp-apps/issues"
+    "url": "https://github.com/niechao136/dsh-mcp-apps/issues"
   },
   "type": "module",
   "main": "lib/index.js",

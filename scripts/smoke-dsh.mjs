@@ -252,11 +252,11 @@ try {
   log('verified session-title-llm disabled in DSH-composed profile config')
 
   const profilePackage = JSON.parse(await readFile(path.join(profile, 'package.json'), 'utf8'))
-  if (profilePackage.dependencies?.['dsh-mcp-apps'] !== `file:${tarball}`) {
-    throw new Error(`Profile did not record the packed artifact dependency: ${profilePackage.dependencies?.['dsh-mcp-apps']}`)
+  if (profilePackage.dependencies?.['@niechao136/dsh-mcp-apps'] !== `file:${tarball}`) {
+    throw new Error(`Profile did not record the packed artifact dependency: ${profilePackage.dependencies?.['@niechao136/dsh-mcp-apps']}`)
   }
   const require = createRequire(path.join(profile, 'package.json'))
-  const installedPackageJson = require.resolve('dsh-mcp-apps/package.json')
+  const installedPackageJson = require.resolve('@niechao136/dsh-mcp-apps/package.json')
   const installedPackagePath = await realpath(installedPackageJson)
   const relativeInstallPath = path.relative(await realpath(profile), installedPackagePath)
   if (relativeInstallPath.startsWith(`..${path.sep}`) || path.isAbsolute(relativeInstallPath) || installedPackagePath.startsWith(`${repo}${path.sep}`)) {

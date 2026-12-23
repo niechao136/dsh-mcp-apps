@@ -472,7 +472,7 @@ try {
   await writeFile(path.join(seedPluginDirectory, 'package.json'), JSON.stringify({ name: 'dsh-mcp-apps-screenshots-workspace', version: '1.0.0', type: 'module', main: 'index.js' }, null, 2))
   await writeFile(path.join(seedPluginDirectory, 'index.js'), `export const name = 'dsh-mcp-apps-screenshots-workspace';\nexport const inject = ['workspaceRegistry'];\nexport async function apply(ctx) { await ctx.workspaceRegistry.create(${JSON.stringify(workspaceDirectory)}, 'MCP Apps Screenshots Workspace'); }\n`)
   const installEnv = { ...process.env, DSH_HOME: dshHome }
-  const spec = `dsh-mcp-apps@${packageJson.version}`
+  const spec = `@niechao136/dsh-mcp-apps@${packageJson.version}`
   const install = spawnSync('dsh', ['plugin', '--profile', 'web', 'add', spec], { cwd: work, env: installEnv, encoding: 'utf8' })
   if (install.status !== 0) throw new Error(`dsh plugin add ${spec} failed:\n${install.stdout}\n${install.stderr}`)
   const seed = spawnSync('dsh', ['plugin', '--profile', 'web', 'add', seedPluginDirectory], { cwd: work, env: installEnv, encoding: 'utf8' })
@@ -572,7 +572,7 @@ try {
         await navButton.click()
         // The list only settles once it has replaced its loading skeletons;
         // this profile always has the plugin itself installed.
-        await page.getByText('dsh-mcp-apps', { exact: true }).first().waitFor({ timeout: 30_000 })
+        await page.getByText('@niechao136/dsh-mcp-apps', { exact: true }).first().waitFor({ timeout: 30_000 })
         const header = await waitFor(async () => page.evaluate(() => {
           const buttons = [...document.querySelectorAll('button')]
           const add = buttons.find(element => /Add plugin/.test(element.textContent ?? ''))
@@ -627,7 +627,7 @@ try {
         }), 'the settled Add plugin dialog', 30_000)
         log(`add plugin dialog ${JSON.stringify(dialog)}`)
         const pluginInput = page.locator('[role="dialog"] input').first()
-        await pluginInput.fill('dsh-mcp-apps')
+        await pluginInput.fill('@niechao136/dsh-mcp-apps')
         await page.getByRole('button', { name: 'Install', exact: true }).waitFor({ state: 'visible' })
         await waitFor(async () => page.getByRole('button', { name: 'Install', exact: true }).isEnabled(), 'Install button enabled')
         // Tight to the card: the dimmed backdrop still shows the sidebar, which
@@ -648,7 +648,7 @@ try {
         await delay(4_000)
         await page.getByRole('button', { name: 'Plugins' }).first().click()
         await delay(1_500)
-        await page.getByText('dsh-mcp-apps', { exact: true }).first().click()
+        await page.getByText('@niechao136/dsh-mcp-apps', { exact: true }).first().click()
         await delay(1_500)
         const taskRow = page.locator('[data-mcp-apps-status-row="tasks"]')
         await taskRow.waitFor({ timeout: 15_000 })

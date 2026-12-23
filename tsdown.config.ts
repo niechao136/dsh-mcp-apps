@@ -2,7 +2,7 @@ import { readFileSync } from 'node:fs'
 import { fileURLToPath } from 'node:url'
 import { defineConfig } from 'tsdown'
 
-const pkg = JSON.parse(readFileSync(fileURLToPath(new URL('./package.json', import.meta.url)), 'utf8')) as { version: string }
+const pkg = JSON.parse(readFileSync(fileURLToPath(new URL('./package.json', import.meta.url)), 'utf8')) as { name: string; version: string }
 
 const define = {
   __PKG_VERSION__: JSON.stringify(pkg.version),
@@ -35,7 +35,7 @@ export default defineConfig([
     noExternal: [/@modelcontextprotocol\/.*/, /zod/],
     external: ['react', 'react/jsx-runtime'],
     platform: 'browser',
-    banner: 'window.__ModuleLoader__.load({ id: "dsh-mcp-apps", factory: (require) => {\nvar module = { exports: {} }; var exports = module.exports;',
+    banner: `window.__ModuleLoader__.load({ id: ${JSON.stringify(pkg.name)}, factory: (require) => {\nvar module = { exports: {} }; var exports = module.exports;`,
     footer: 'return module.exports; } });',
     define: {
       ...define,
