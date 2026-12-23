@@ -2,8 +2,8 @@
 
 [English](README.md) | 简体中文
 
-[![npm](https://img.shields.io/npm/v/@niechao136/dsh-mcp-apps.svg?style=flat-square)](https://www.npmjs.com/package/@niechao136/dsh-mcp-apps)
-[![Downloads](https://img.shields.io/npm/dw/@niechao136/dsh-mcp-apps.svg?style=flat-square)](https://www.npmjs.com/package/@niechao136/dsh-mcp-apps)
+[![npm](https://img.shields.io/npm/v/@nechao/dsh-mcp-apps.svg?style=flat-square)](https://www.npmjs.com/package/@nechao/dsh-mcp-apps)
+[![Downloads](https://img.shields.io/npm/dw/@nechao/dsh-mcp-apps.svg?style=flat-square)](https://www.npmjs.com/package/@nechao/dsh-mcp-apps)
 [![TypeScript](https://img.shields.io/badge/TypeScript-5.9-blue.svg?style=flat-square&logo=typescript)](https://www.typescriptlang.org/)
 [![React](https://img.shields.io/badge/React-18.3-61dafb.svg?style=flat-square&logo=react)](https://react.dev/)
 [![Cordis](https://img.shields.io/badge/Cordis-v4.0-7952b3.svg?style=flat-square)](https://cordis.moe/)
@@ -22,7 +22,7 @@
 ## 核心特性
 
 - **交互式 MCP Apps（`ui://`）**：渲染声明了 `_meta.ui.resourceUri` 的工具（[MCP Apps](https://modelcontextprotocol.io/extensions/apps/overview)，SEP-1865），以沙箱 iframe 呈现，自动生成 CSP，带 `Interactive App` 标识与防折叠处理。
-- **内置 MCP Servers 管理界面**：在 **Plugins → MCP Servers**（或 **Plugins → `@niechao136/dsh-mcp-apps`**）中直接添加、探测、编辑、热重载与查看远程 MCP 服务器，无需重启 DSH。
+- **内置 MCP Servers 管理界面**：在 **Plugins → MCP Servers**（或 **Plugins → `@nechao/dsh-mcp-apps`**）中直接添加、探测、编辑、热重载与查看远程 MCP 服务器，无需重启 DSH。
 - **应用操作（`tools/call` 与 `ui/message`）**：通过 `allowAppToolCalls`（默认 `'deny'`）与 `allowAppMessages`（默认 `'approve'`，附带来源标记与限流）按服务器分别管控。
 - **MCP Elicitation（`form` + `url`）**：以全局浮层（`shell.overlay`）支持 [MCP Elicitation（`2025-11-25`）](https://modelcontextprotocol.io/specification/2025-11-25/client/elicitation) 请求，并在收到 `-32042`（`UrlElicitationRequired`）时自动重试一次。
 - **需显式启用的 MCP Tasks**：支持 [MCP Tasks（`2025-11-25`）](https://modelcontextprotocol.io/specification/2025-11-25/basic/utilities/tasks)（`enableTasks: true`），实时显示任务状态，每个任务均可 **Cancel**。
@@ -31,7 +31,7 @@
 
 ## 功能对比
 
-| 能力 | `@niechao136/dsh-mcp-apps`（本 fork） | `@deepseek-ai/dsh-mcp-client` |
+| 能力 | `@nechao/dsh-mcp-apps`（本 fork） | `@deepseek-ai/dsh-mcp-client` |
 | :--- | :---: | :---: |
 | 交互式 MCP Apps（`ui://` SEP-1865） | 支持 | 不支持 |
 | 内置 MCP Servers 管理界面（热重载） | 支持 | 不支持 |
@@ -49,7 +49,7 @@
 - Node.js `>= 22`，Cordis `>= 4.0.2`
 - `0.2.5+` 需要 DSH `^0.2.1-rc.5`（`>=0.2.1-rc.5 <0.3.0`）；iframe UI 需使用 `web` profile。详见 [docs/dsh-compatibility.md](docs/dsh-compatibility.md)。
 
-| `@niechao136/dsh-mcp-apps` | 所需 DSH 版本 |
+| `@nechao/dsh-mcp-apps` | 所需 DSH 版本 |
 | :--- | :--- |
 | `0.4.x`（本 fork） | `^0.2.2-rc.5`（`>=0.2.2-rc.5 <0.3.0`） |
 | 上游 `dsh-mcp-apps` `0.2.2` – `0.2.4` | `^0.1.7-rc.2`（`>=0.1.7-rc.2 <0.2.0`） |
@@ -61,15 +61,15 @@
 
 ### 1. 安装本 fork
 
-> **包名说明：** 本 fork 发布为 **`@niechao136/dsh-mcp-apps`**；不带作用域的 npm 包 `dsh-mcp-apps` 是上游项目。二者只能安装一个，不要同时安装：它们声明同一个 Cordis 插件 id `mcp-apps`，会注册相同的 `/api/mcp-apps/*` 路由。
+> **包名说明：** 本 fork 发布为 **`@nechao/dsh-mcp-apps`**；不带作用域的 npm 包 `dsh-mcp-apps` 是上游项目。二者只能安装一个，不要同时安装：它们声明同一个 Cordis 插件 id `mcp-apps`，会注册相同的 `/api/mcp-apps/*` 路由。
 
 **从 npmjs 安装（推荐）：**
 
 ```bash
-pnpm dlx @deepseek-ai/dsh@0.2.2-rc.5 plugin --profile web add @niechao136/dsh-mcp-apps
+pnpm dlx @deepseek-ai/dsh@0.2.2-rc.5 plugin --profile web add @nechao/dsh-mcp-apps
 ```
 
-安装后重启 `web` profile（`pnpm dlx @deepseek-ai/dsh@0.2.2-rc.5 web`），在 **Plugins → `@niechao136/dsh-mcp-apps`** 下应看到内置的 **MCP Servers** 页面。
+安装后重启 `web` profile（`pnpm dlx @deepseek-ai/dsh@0.2.2-rc.5 web`），在 **Plugins → `@nechao/dsh-mcp-apps`** 下应看到内置的 **MCP Servers** 页面。
 
 **从 Release tarball 安装（离线 / 固定版本）：**
 
@@ -79,19 +79,19 @@ pnpm dlx @deepseek-ai/dsh@0.2.2-rc.5 plugin --profile web add ./niechao136-dsh-m
 
 发布包附件位于对应 GitHub Release；具体 tarball 文件名以 Release 附件为准，请替换版本号。
 
-**在 DSH 界面安装：** 打开 **Plugins** → **+ Add plugin**，输入 `@niechao136/dsh-mcp-apps`（Official npm registry），点击 **Install**：
+**在 DSH 界面安装：** 打开 **Plugins** → **+ Add plugin**，输入 `@nechao/dsh-mcp-apps`（Official npm registry），点击 **Install**：
 
 ![Plugins 导航](docs/screenshots/dsh-plugins-nav.png)
 
 ![Add plugin 对话框](docs/screenshots/dsh-add-plugin-dialog.png)
 
-`@niechao136/dsh-mcp-apps` 是自激活的 DSH bundle（`id: mcp-apps`），无需手动添加 `insert:` 条目。
+`@nechao/dsh-mcp-apps` 是自激活的 DSH bundle（`id: mcp-apps`），无需手动添加 `insert:` 条目。
 
 ### 2. 添加 MCP 服务器
 
 **通过 DSH 界面（推荐用于远程服务器）：**
 
-1. 打开 **Plugins → MCP Servers**（或 **Plugins → `@niechao136/dsh-mcp-apps`**）。
+1. 打开 **Plugins → MCP Servers**（或 **Plugins → `@nechao/dsh-mcp-apps`**）。
 2. 点击 **Add server**，粘贴远程 MCP 端点 URL（`streamable-http` 或 `sse`）。
 3. DSH 自动探测传输方式与鉴权模式（`None`、`Header`、`OAuth` 或 `M2M`），保存到 `~/.dsh/mcp-apps/servers.json` 并立即连接，无需重启。
 

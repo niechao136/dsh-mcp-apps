@@ -4,12 +4,19 @@ All notable changes to this project are documented in this file.
 
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 
+## [0.4.2] - 2026-12-23
+
+### Changed
+
+- **Correct npm scope:** the publishing account is npm user `nechao`, so the package is published as `@nechao/dsh-mcp-apps` (0.4.1 used the GitHub handle scope and never reached npm). README installation commands, docs, bundle id, CI/smoke scripts, and the Release workflow now use `@nechao/dsh-mcp-apps`.
+- Release CI can authenticate a first publish with an `NPM_TOKEN` environment secret; the normal OIDC trusted-publishing path remains the default when the secret is absent.
+
 ## [0.4.1] - 2026-12-23
 
 ### Changed
 
-- **Scoped package rename:** published as `@niechao136/dsh-mcp-apps` so the fork does not collide with upstream `dsh-mcp-apps` on npmjs. The Cordis plugin id remains `mcp-apps` and the bundle patch now targets `@niechao136/dsh-mcp-apps`.
-- **README install instructions:** both READMEs now document installing this fork from npm (`dsh@0.2.2-rc.5 plugin --profile web add @niechao136/dsh-mcp-apps`), from the GitHub Release tarball, and through the DSH UI. Release/CI tarball paths now discover the scoped `pnpm pack` filename.
+- **Scoped package rename:** published as a scoped package (renamed to `@nechao/dsh-mcp-apps` in 0.4.2 per the actual npm account) so the fork does not collide with upstream `dsh-mcp-apps` on npmjs. The Cordis plugin id remains `mcp-apps` and the bundle patch now targets `@nechao/dsh-mcp-apps`.
+- **README install instructions:** both READMEs now document installing this fork from npm (`dsh@0.2.2-rc.5 plugin --profile web add @nechao/dsh-mcp-apps`), from the GitHub Release tarball, and through the DSH UI. Release/CI tarball paths now discover the scoped `pnpm pack` filename.
 
 ### Fixed
 

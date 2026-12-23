@@ -15,7 +15,7 @@ export const inject = ['connection', 'slots']
  * (`package.json#name`). Deliberately NOT the cordis plugin id exported as `name`
  * from `../index` ("mcp-apps").
  */
-const PLUGIN_PACKAGE_NAME = '@niechao136/dsh-mcp-apps'
+const PLUGIN_PACKAGE_NAME = '@nechao/dsh-mcp-apps'
 
 export type ToolViewSlotProps = ToolCallViewProps
 

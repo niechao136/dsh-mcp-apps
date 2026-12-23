@@ -52,9 +52,9 @@ describe('browser client artifact', () => {
       AbortController,
     }, { filename: artifactPath })
 
-    expect(loaded.has('@niechao136/dsh-mcp-apps')).toBe(true)
+    expect(loaded.has('@nechao/dsh-mcp-apps')).toBe(true)
     expect([...requestedModules].sort()).toEqual(['react', 'react/jsx-runtime'])
-    const plugin = loaded.get('@niechao136/dsh-mcp-apps') as {
+    const plugin = loaded.get('@nechao/dsh-mcp-apps') as {
       apply?: (ctx: any) => () => void
       inject?: string[]
     }

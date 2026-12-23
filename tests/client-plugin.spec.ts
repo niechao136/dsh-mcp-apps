@@ -65,7 +65,7 @@ describe('client plugin discovery and tool view registration', () => {
     const dispose = apply(fixture.context as never)
 
     expect(fixture.register).toHaveBeenCalledWith(
-      expect.objectContaining({ name: 'plugins.bundle.config', key: '@niechao136/dsh-mcp-apps' }),
+      expect.objectContaining({ name: 'plugins.bundle.config', key: '@nechao/dsh-mcp-apps' }),
       expect.any(Function),
     )
     expect(fixture.register).toHaveBeenCalledWith(

@@ -1,8 +1,8 @@
 # Configuration & How-To Recipes
 
-`@niechao136/dsh-mcp-apps` supports two ways to configure MCP servers:
+`@nechao/dsh-mcp-apps` supports two ways to configure MCP servers:
 
-1. **In the DSH UI** (**Plugins → MCP Servers** or **Plugins → `@niechao136/dsh-mcp-apps`**): adds remote `streamable-http` / `sse` servers with automatic endpoint probing and live hot-reload (no DSH restart). Saved to `~/.dsh/mcp-apps/servers.json` (max 25 servers).
+1. **In the DSH UI** (**Plugins → MCP Servers** or **Plugins → `@nechao/dsh-mcp-apps`**): adds remote `streamable-http` / `sse` servers with automatic endpoint probing and live hot-reload (no DSH restart). Saved to `~/.dsh/mcp-apps/servers.json` (max 25 servers).
 2. **In YAML** (`~/.dsh/profiles/web/cordis.patch.yml`): full configuration, required for local `stdio` servers and elevated permissions.
 
 ## UI vs YAML Capabilities
@@ -26,7 +26,7 @@ For why UI-managed configs enforce these boundaries on both write and read, see 
 
 ## YAML Basics
 
-`@niechao136/dsh-mcp-apps` ships as a DSH bundle that automatically inserts an `id: mcp-apps` row with `servers: {}`. To configure servers in YAML, add a bare top-level patch entry (no `insert:`) in your profile's `cordis.patch.yml`:
+`@nechao/dsh-mcp-apps` ships as a DSH bundle that automatically inserts an `id: mcp-apps` row with `servers: {}`. To configure servers in YAML, add a bare top-level patch entry (no `insert:`) in your profile's `cordis.patch.yml`:
 
 ```yaml
 - id: mcp-apps
@@ -212,7 +212,7 @@ A connected server that advertises `capabilities.extensions["io.modelcontextprot
 
 `initialize` instructions are rendered literally (no interpolation) as a `mcp:<serverName>` system-prompt section in `MCP_SERVERS` order, prefixed with `### MCP server: <serverName>` and separated by a blank line. Empty/whitespace instructions produce no section. The attributed text is limited to 32768 UTF-8 bytes. **Difference from the official client:** over-limit instructions are not truncated or injected and do not reject the connection; the server remains usable and the status view reports `Instructions: instructions 超过长度上限` (English: limit exceeded). On disconnect/remove the section is retired (no stale text), and reconnecting uses only the new connection's instructions.
 
-**Do not configure the same MCP server in both `@deepseek-ai/dsh-mcp-client` and `@niechao136/dsh-mcp-apps`.** Both register `mcp:<serverName>`. The plugin does not inspect, copy, or delete another plugin's section, and it cannot reliably verify duplicate configuration; keep one adapter per server. Existing tools/resources/UI are unaffected.
+**Do not configure the same MCP server in both `@deepseek-ai/dsh-mcp-client` and `@nechao/dsh-mcp-apps`.** Both register `mcp:<serverName>`. The plugin does not inspect, copy, or delete another plugin's section, and it cannot reliably verify duplicate configuration; keep one adapter per server. Existing tools/resources/UI are unaffected.
 
 ### Turn-level App artifacts and right-sidebar view
 
