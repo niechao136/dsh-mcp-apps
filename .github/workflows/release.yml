@@ -71,4 +71,4 @@ jobs:
           npm --version
 
       - name: Publish the verified tarball to NPM
-        run: npm publish "$PACKAGE_TARBALL" --access public --provenance --ignore-scripts
+        run: npm publish "./$PACKAGE_TARBALL" --access public --provenance --ignore-scripts
