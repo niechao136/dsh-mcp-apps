@@ -74,7 +74,7 @@ pnpm dlx @deepseek-ai/dsh@0.2.2-rc.5 plugin --profile web add @nechao/dsh-mcp-ap
 **从 Release tarball 安装（离线 / 固定版本）：**
 
 ```bash
-pnpm dlx @deepseek-ai/dsh@0.2.2-rc.5 plugin --profile web add ./niechao136-dsh-mcp-apps-0.4.1.tgz
+pnpm dlx @deepseek-ai/dsh@0.2.2-rc.5 plugin --profile web add ./nechao-dsh-mcp-apps-0.4.2.tgz
 ```
 
 发布包附件位于对应 GitHub Release；具体 tarball 文件名以 Release 附件为准，请替换版本号。

@@ -8,7 +8,7 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 
 ### Changed
 
-- **Correct npm scope:** the publishing account is npm user `nechao`, so the package is published as `@nechao/dsh-mcp-apps` (0.4.1 used the GitHub handle scope and never reached npm). README installation commands, docs, bundle id, CI/smoke scripts, and the Release workflow now use `@nechao/dsh-mcp-apps`.
+- **Correct npm scope:** the publishing account is npm user `nechao`, so the package is published as `@nechao/dsh-mcp-apps` (0.4.1 used the GitHub handle scope and never reached npm). README installation commands, docs, bundle id, CI/smoke scripts, and the Release workflow now use `@nechao/dsh-mcp-apps`; the README tarball example uses `nechao-dsh-mcp-apps-0.4.2.tgz`.
 - Release CI can authenticate a first publish with an `NPM_TOKEN` environment secret; the normal OIDC trusted-publishing path remains the default when the secret is absent.
 
 ## [0.4.1] - 2026-12-23

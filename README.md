@@ -78,7 +78,7 @@ Then restart the `web` profile (`pnpm dlx @deepseek-ai/dsh@0.2.2-rc.5 web`). Ver
 **From a downloaded release tarball (offline / pinned):**
 
 ```bash
-pnpm dlx @deepseek-ai/dsh@0.2.2-rc.5 plugin --profile web add ./niechao136-dsh-mcp-apps-0.4.1.tgz
+pnpm dlx @deepseek-ai/dsh@0.2.2-rc.5 plugin --profile web add ./nechao-dsh-mcp-apps-0.4.2.tgz
 ```
 
 The exact tarball name is shown on the GitHub Release; replace the version with the file you downloaded.
