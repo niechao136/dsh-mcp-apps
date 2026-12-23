@@ -4,6 +4,20 @@ All notable changes to this project are documented in this file.
 
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 
+## [0.4.1] - 2026-12-23
+
+### Changed
+
+- **Scoped package rename:** published as `@niechao136/dsh-mcp-apps` so the fork does not collide with upstream `dsh-mcp-apps` on npmjs. The Cordis plugin id remains `mcp-apps` and the bundle patch now targets `@niechao136/dsh-mcp-apps`.
+- **README install instructions:** both READMEs now document installing this fork from npm (`dsh@0.2.2-rc.5 plugin --profile web add @niechao136/dsh-mcp-apps`), from the GitHub Release tarball, and through the DSH UI. Release/CI tarball paths now discover the scoped `pnpm pack` filename.
+
+### Fixed
+
+- Omit unresolved MCP App titles from presentation metadata so DSH's lossless JSON check accepts every result.
+- Activate the optional sidebar integration with its actual scoped dependencies (`remote.session`, `slots`), read host-provided `useTabInfo`/`useResource` props, and rely on standard `sessionId` props.
+- Pair a sidebar App's tool input with its persisted `tool/call` in the same history page.
+- Smoke harness follows Turn-level App artifacts and DSH 0.2.2's settled-Turn approval constraint; all `allow`, `deny`, and `approve` runs pass locally.
+
 ## [0.4.0] - 2026-12-22
 
 ### Added

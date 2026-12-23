@@ -2,12 +2,12 @@
 
 English | [简体中文](README.zh-CN.md)
 
-[![npm](https://img.shields.io/npm/v/dsh-mcp-apps.svg?style=flat-square)](https://www.npmjs.com/package/dsh-mcp-apps)
-[![Downloads](https://img.shields.io/npm/dw/dsh-mcp-apps.svg?style=flat-square)](https://www.npmjs.com/package/dsh-mcp-apps)
+[![npm](https://img.shields.io/npm/v/@niechao136/dsh-mcp-apps.svg?style=flat-square)](https://www.npmjs.com/package/@niechao136/dsh-mcp-apps)
+[![Downloads](https://img.shields.io/npm/dw/@niechao136/dsh-mcp-apps.svg?style=flat-square)](https://www.npmjs.com/package/@niechao136/dsh-mcp-apps)
 [![TypeScript](https://img.shields.io/badge/TypeScript-5.9-blue.svg?style=flat-square&logo=typescript)](https://www.typescriptlang.org/)
 [![React](https://img.shields.io/badge/React-18.3-61dafb.svg?style=flat-square&logo=react)](https://react.dev/)
 [![Cordis](https://img.shields.io/badge/Cordis-v4.0-7952b3.svg?style=flat-square)](https://cordis.moe/)
-[![CI](https://github.com/katticot/dsh-mcp-apps/actions/workflows/ci.yml/badge.svg?branch=main)](https://github.com/katticot/dsh-mcp-apps/actions/workflows/ci.yml)
+[![CI](https://github.com/niechao136/dsh-mcp-apps/actions/workflows/ci.yml/badge.svg?branch=main)](https://github.com/niechao136/dsh-mcp-apps/actions/workflows/ci.yml)
 [![License: MIT](https://img.shields.io/badge/License-MIT-yellow.svg?style=flat-square)](https://opensource.org/licenses/MIT)
 
 **DeepSeek Harness MCP Apps plugin — renders [MCP Apps](https://modelcontextprotocol.io/extensions/apps/overview) (SEP-1865) as sandboxed interactive iframes in [DeepSeek Harness (DSH)](https://github.com/deepseek-ai/deepseek-harness) web chat, with a built-in MCP Servers UI, Elicitation, Tasks, and OAuth.**
@@ -23,7 +23,7 @@ English | [简体中文](README.zh-CN.md)
 
 - **Interactive MCP Apps (`ui://`)**: Renders tools declaring `_meta.ui.resourceUri` ([MCP Apps](https://modelcontextprotocol.io/extensions/apps/overview), SEP-1865) as sandboxed iframes with auto-generated CSP and an `Interactive App` badge. In DSH `0.2.2-rc.5` each successful App result is also a Turn-level artifact entry and can be opened in the host's right sidebar; process-row folding no longer hides it.
 - **MCP Skills & server instructions**: Auto-discovers the `io.modelcontextprotocol/skills` extension (SEP-2640) from connected servers as read-only DSH skills (latched to each connection), and injects each server's `initialize` instructions as an attributed system-prompt section. See [Fork enhancements](docs/configuration.md#fork-enhancements-mcp-skills-instructions-and-app-artifacts).
-- **Built-in MCP Servers UI**: Add, probe, edit, hot-reload, and inspect remote MCP servers directly from **Plugins → MCP Servers** (or **Plugins → `dsh-mcp-apps`**) without restarting DSH.
+- **Built-in MCP Servers UI**: Add, probe, edit, hot-reload, and inspect remote MCP servers directly from **Plugins → MCP Servers** (or **Plugins → `@niechao136/dsh-mcp-apps`**) without restarting DSH.
 - **App actions (`tools/call` & `ui/message`)**: Gated per server via `allowAppToolCalls` (default `'deny'`) and `allowAppMessages` (default `'approve'`, with provenance stamping and rate limits).
 - **MCP Elicitation (`form` + `url`)**: Supports [MCP Elicitation (`2025-11-25`)](https://modelcontextprotocol.io/specification/2025-11-25/client/elicitation) prompts in a host-wide overlay (`shell.overlay`) plus automatic single retry on `-32042` (`UrlElicitationRequired`).
 - **Opt-in MCP Tasks**: Supports [MCP Tasks (`2025-11-25`)](https://modelcontextprotocol.io/specification/2025-11-25/basic/utilities/tasks) (`enableTasks: true`) with live status and a per-task **Cancel** action.
@@ -32,7 +32,7 @@ English | [简体中文](README.zh-CN.md)
 
 ## Comparison
 
-| Capability | `dsh-mcp-apps` (this plugin) | `@deepseek-ai/dsh-mcp-client` |
+| Capability | `@niechao136/dsh-mcp-apps` (this fork) | `@deepseek-ai/dsh-mcp-client` |
 | :--- | :---: | :---: |
 | Interactive MCP Apps (`ui://` SEP-1865) | Yes | No |
 | Built-in MCP Servers UI (hot-reload) | Yes | No |
@@ -52,36 +52,50 @@ Compared against `@deepseek-ai/dsh-mcp-client` `0.2.2-rc.5`.
 - Node.js `>= 22` and Cordis `>= 4.0.2`
 - DSH matching `^0.2.2-rc.5` (`>=0.2.2-rc.5 <0.3.0`) for this fork — web profile required for iframe UI. See [docs/dsh-compatibility.md](docs/dsh-compatibility.md).
 
-| `dsh-mcp-apps` | Requires DSH |
+| `@niechao136/dsh-mcp-apps` | Requires DSH |
 | :--- | :--- |
-| `0.2.2` – `0.2.4` | `^0.1.7-rc.2` (`>=0.1.7-rc.2 <0.2.0`) |
-| `<= 0.2.1` | `0.1.5-rc.x` |
+| `0.4.x` (this fork) | `^0.2.2-rc.5` (`>=0.2.2-rc.5 <0.3.0`) |
+| Upstream `dsh-mcp-apps` `0.2.2` – `0.2.4` | `^0.1.7-rc.2` (`>=0.1.7-rc.2 <0.2.0`) |
+| Upstream `dsh-mcp-apps` `<= 0.2.1` | `0.1.5-rc.x` |
 
 ---
 
 ## Quickstart
 
-### 1. Install the plugin
+### 1. Install this fork
 
-In DSH Harness, open **Plugins** → **+ Add plugin**, enter `dsh-mcp-apps` (Official npm registry), and click **Install**:
+
+> **Package name:** this fork is published as **`@niechao136/dsh-mcp-apps`**. The unscoped npm package `dsh-mcp-apps` is the upstream project. Install one or the other, never both: both declare the same Cordis plugin id `mcp-apps` and register the same `/api/mcp-apps/*` routes.
+
+**From npmjs (recommended):**
+
+```bash
+pnpm dlx @deepseek-ai/dsh@0.2.2-rc.5 plugin --profile web add @niechao136/dsh-mcp-apps
+```
+
+Then restart the `web` profile (`pnpm dlx @deepseek-ai/dsh@0.2.2-rc.5 web`). Verify that **Plugins → `@niechao136/dsh-mcp-apps`** contains the built-in **MCP Servers** page.
+
+**From a downloaded release tarball (offline / pinned):**
+
+```bash
+pnpm dlx @deepseek-ai/dsh@0.2.2-rc.5 plugin --profile web add ./niechao136-dsh-mcp-apps-0.4.1.tgz
+```
+
+The exact tarball name is shown on the GitHub Release; replace the version with the file you downloaded.
+
+**In the DSH UI:** open **Plugins** → **+ Add plugin**, enter `@niechao136/dsh-mcp-apps` (Official npm registry), and click **Install**:
 
 ![Plugins nav](docs/screenshots/dsh-plugins-nav.png)
 
 ![Add plugin dialog](docs/screenshots/dsh-add-plugin-dialog.png)
 
-Or install via the DSH CLI:
-
-```bash
-pnpm dlx @deepseek-ai/dsh@0.2.1-rc.5 plugin --profile web add dsh-mcp-apps
-```
-
-`dsh-mcp-apps` is a self-activating DSH bundle (`id: mcp-apps`) — no manual `insert:` entry needed.
+`@niechao136/dsh-mcp-apps` is a self-activating DSH bundle (`id: mcp-apps`) — no manual `insert:` entry needed.
 
 ### 2. Add an MCP server
 
 **Via the DSH UI (recommended for remote servers):**
 
-1. Open **Plugins → MCP Servers** (or **Plugins → `dsh-mcp-apps`**).
+1. Open **Plugins → MCP Servers** (or **Plugins → `@niechao136/dsh-mcp-apps`**).
 2. Click **Add server** and paste your remote MCP endpoint URL (`streamable-http` or `sse`).
 3. DSH auto-probes the transport and auth mode (`None`, `Header`, `OAuth`, or `M2M`), saves to `~/.dsh/mcp-apps/servers.json`, and connects immediately — no restart needed.
 
@@ -102,7 +116,7 @@ See [docs/configuration.md](docs/configuration.md) for `stdio`, `${VAR}` secrets
 
 ### 3. Run & verify
 
-If you added servers via YAML, restart DSH (`pnpm dlx @deepseek-ai/dsh@0.2.1-rc.5 web`). Then call a tool whose definition declares `_meta.ui.resourceUri` (`ui://...`) — it renders inline with an **Interactive App** badge.
+If you added servers via YAML, restart DSH (`pnpm dlx @deepseek-ai/dsh@0.2.2-rc.5 web`). Then call a tool whose definition declares `_meta.ui.resourceUri` (`ui://...`) — it renders inline with an **Interactive App** badge.
 
 | Elicitation overlay (`form` / `url`) | Server status, tasks & OAuth |
 | :---: | :---: |
