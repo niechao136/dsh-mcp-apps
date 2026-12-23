@@ -71,4 +71,15 @@ jobs:
           npm --version
 
       - name: Publish the verified tarball to NPM
-        run: npm publish "./$PACKAGE_TARBALL" --access public --provenance --ignore-scripts
+        env:
+          NPM_TOKEN: ${{ secrets.NPM_TOKEN }}
+        run: |
+          # npmjs Trusted Publishing works for an existing package with the
+          # publisher configured; for the very first publish (or before the
+          # publisher is configured) provide a granular publish token in the
+          # `release` environment as NPM_TOKEN. When the secret is absent this
+          # block is skipped and the existing OIDC path is used unchanged.
+          if [ -n "${NPM_TOKEN:-}" ]; then
+            echo "//registry.npmjs.org/:_authToken=${NPM_TOKEN}" >> ~/.npmrc
+          fi
+          npm publish "./$PACKAGE_TARBALL" --access public --provenance --ignore-scripts
