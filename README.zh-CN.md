@@ -40,18 +40,19 @@
 | MCP Tasks（`enableTasks` + 取消） | 支持 | 不支持 |
 | 按服务器管控应用操作 | 支持 | 不适用 |
 | Headless / `tui` profile 安全 | 支持 | 支持 |
-| 适配 DSH `^0.2.2-rc.5` | 支持 | 支持 |
+| 适配 DSH `^0.4.0-rc.1` | 支持 | 支持 |
 
-对比对象为 `@deepseek-ai/dsh-mcp-client` `0.2.1-rc.5`，即与本插件 DSH peer 版本范围相匹配的版本；`0.2.2-rc.5`（npm `next`）同样缺少上述能力。核对日期 2026-12-02。
+对比对象为 `@deepseek-ai/dsh-mcp-client` `0.4.0-rc.1`，即与本插件 DSH peer 版本范围相匹配的版本。核对日期 2026-12-28。
 
 ## 环境要求
 
-- Node.js `>= 22`，Cordis `>= 4.0.2`
-- `0.2.5+` 需要 DSH `^0.2.1-rc.5`（`>=0.2.1-rc.5 <0.3.0`）；iframe UI 需使用 `web` profile。详见 [docs/dsh-compatibility.md](docs/dsh-compatibility.md)。
+- Node.js `^24.22.3 || >=26.13.1`（DSH `0.4.0-rc.1` 要求的引擎版本），Cordis `>= 4.3.0`
+- `0.4.3+` 需要 DSH `^0.4.0-rc.1`（`>=0.4.0-rc.1 <0.5.0`）；iframe UI 需使用 `web` profile。详见 [docs/dsh-compatibility.md](docs/dsh-compatibility.md)。
 
 | `@nechao/dsh-mcp-apps` | 所需 DSH 版本 |
 | :--- | :--- |
-| `0.4.x`（本 fork） | `^0.2.2-rc.5`（`>=0.2.2-rc.5 <0.3.0`） |
+| `0.4.3+`（本 fork） | `^0.4.0-rc.1`（`>=0.4.0-rc.1 <0.5.0`） |
+| `0.2.5` – `0.4.2`（本 fork） | `^0.2.2-rc.5`（`>=0.2.2-rc.5 <0.3.0`） |
 | 上游 `dsh-mcp-apps` `0.2.2` – `0.2.4` | `^0.1.7-rc.2`（`>=0.1.7-rc.2 <0.2.0`） |
 | 上游 `dsh-mcp-apps` `<= 0.2.1` | `0.1.5-rc.x` |
 
@@ -66,15 +67,15 @@
 **从 npmjs 安装（推荐）：**
 
 ```bash
-pnpm dlx @deepseek-ai/dsh@0.2.2-rc.5 plugin --profile web add @nechao/dsh-mcp-apps
+pnpm dlx @deepseek-ai/dsh@0.4.0-rc.1 plugin --profile web add @nechao/dsh-mcp-apps
 ```
 
-安装后重启 `web` profile（`pnpm dlx @deepseek-ai/dsh@0.2.2-rc.5 web`），在 **Plugins → `@nechao/dsh-mcp-apps`** 下应看到内置的 **MCP Servers** 页面。
+安装后重启 `web` profile（`pnpm dlx @deepseek-ai/dsh@0.4.0-rc.1 web`），在 **Plugins → `@nechao/dsh-mcp-apps`** 下应看到内置的 **MCP Servers** 页面。
 
 **从 Release tarball 安装（离线 / 固定版本）：**
 
 ```bash
-pnpm dlx @deepseek-ai/dsh@0.2.2-rc.5 plugin --profile web add ./nechao-dsh-mcp-apps-0.4.2.tgz
+pnpm dlx @deepseek-ai/dsh@0.4.0-rc.1 plugin --profile web add ./nechao-dsh-mcp-apps-0.4.3.tgz
 ```
 
 发布包附件位于对应 GitHub Release；具体 tarball 文件名以 Release 附件为准，请替换版本号。
@@ -112,7 +113,7 @@ pnpm dlx @deepseek-ai/dsh@0.2.2-rc.5 plugin --profile web add ./nechao-dsh-mcp-a
 
 ### 3. 运行与验证
 
-如果通过 YAML 添加了服务器，请重启 DSH（`pnpm dlx @deepseek-ai/dsh@0.2.2-rc.5 web`）。然后调用一个在定义中声明了 `_meta.ui.resourceUri`（`ui://...`）的工具，它会以 **Interactive App** 标识内联渲染。
+如果通过 YAML 添加了服务器，请重启 DSH（`pnpm dlx @deepseek-ai/dsh@0.4.0-rc.1 web`）。然后调用一个在定义中声明了 `_meta.ui.resourceUri`（`ui://...`）的工具，它会以 **Interactive App** 标识内联渲染。
 
 | Elicitation 浮层（`form` / `url`） | 服务器状态、任务与 OAuth |
 | :---: | :---: |
@@ -166,7 +167,7 @@ flowchart LR
 - **应用按钮无反应**：`allowAppToolCalls` 默认为 `'deny'`。设为 `'approve'`（需要有进行中的 agent 回合）或 `'allow'`（仅限 YAML）。
 - **远程连接被拒绝**：明文 `http://` 仅允许回环地址（`localhost`、`127.0.0.1`、`::1`）；其他地址请使用 `https://`。
 - **加载时插件重复导致崩溃**：删除 `dsh-mcp-apps` 遗留的 `- insert:` 块（见[从 0.2.2 或更早版本迁移](docs/configuration.md#migrating-from-022-or-earlier)，英文），并用 `pnpm dlx @deepseek-ai/dsh@0.2.1-rc.5 --profile web --dump-config` 验证。
-- **peer 不兼容错误**：`0.2.5+` 需要 DSH `^0.2.1-rc.5`；请按上方表格匹配插件与 DSH 版本。
+- **peer 不兼容错误**：`0.4.3+` 需要 DSH `^0.4.0-rc.1`；请按上方表格匹配插件与 DSH 版本。
 - **OAuth 弹窗失败**：默认情况下登录回调由本机的回环监听器完成，因此只有在 DSH 主机上的浏览器中才能成功；从其他设备使用 DSH 时，请在 YAML 中设置 `externalUrl`，并确保该浏览器能访问它。PKCE verifier 10 分钟后过期。如果回调地址变了，请清除 `~/.dsh/mcp-apps/oauth/<server>.json`。
 
 ## 开发与测试

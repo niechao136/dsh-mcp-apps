@@ -21,7 +21,7 @@ English | [简体中文](README.zh-CN.md)
 
 ## Features
 
-- **Interactive MCP Apps (`ui://`)**: Renders tools declaring `_meta.ui.resourceUri` ([MCP Apps](https://modelcontextprotocol.io/extensions/apps/overview), SEP-1865) as sandboxed iframes with auto-generated CSP and an `Interactive App` badge. In DSH `0.2.2-rc.5` each successful App result is also a Turn-level artifact entry and can be opened in the host's right sidebar; process-row folding no longer hides it.
+- **Interactive MCP Apps (`ui://`)**: Renders tools declaring `_meta.ui.resourceUri` ([MCP Apps](https://modelcontextprotocol.io/extensions/apps/overview), SEP-1865) as sandboxed iframes with auto-generated CSP and an `Interactive App` badge. In DSH `0.4.0-rc.1` each successful App result is also a Turn-level artifact entry and can be opened in the host's right sidebar; process-row folding no longer hides it.
 - **MCP Skills & server instructions**: Auto-discovers the `io.modelcontextprotocol/skills` extension (SEP-2640) from connected servers as read-only DSH skills (latched to each connection), and injects each server's `initialize` instructions as an attributed system-prompt section. See [Fork enhancements](docs/configuration.md#fork-enhancements-mcp-skills-instructions-and-app-artifacts).
 - **Built-in MCP Servers UI**: Add, probe, edit, hot-reload, and inspect remote MCP servers directly from **Plugins → MCP Servers** (or **Plugins → `@nechao/dsh-mcp-apps`**) without restarting DSH.
 - **App actions (`tools/call` & `ui/message`)**: Gated per server via `allowAppToolCalls` (default `'deny'`) and `allowAppMessages` (default `'approve'`, with provenance stamping and rate limits).
@@ -43,18 +43,19 @@ English | [简体中文](README.zh-CN.md)
 | Headless / `tui` profile safe | Yes | Yes |
 | MCP skills auto-import (SEP-2640) | Yes | No |
 | Turn-level App artifacts + right-sidebar view | Yes | No |
-| Targets DSH `^0.2.2-rc.5` | Yes | Yes |
+| Targets DSH `^0.4.0-rc.1` | Yes | Yes |
 
-Compared against `@deepseek-ai/dsh-mcp-client` `0.2.2-rc.5`.
+Compared against `@deepseek-ai/dsh-mcp-client` `0.4.0-rc.1`.
 
 ## Requirements
 
-- Node.js `>= 22` and Cordis `>= 4.0.2`
-- DSH matching `^0.2.2-rc.5` (`>=0.2.2-rc.5 <0.3.0`) for this fork — web profile required for iframe UI. See [docs/dsh-compatibility.md](docs/dsh-compatibility.md).
+- Node.js `^24.22.3 || >=26.13.1` (the engine DSH `0.4.0-rc.1` requires) and Cordis `>= 4.3.0`
+- DSH matching `^0.4.0-rc.1` (`>=0.4.0-rc.1 <0.5.0`) for this fork — web profile required for iframe UI. See [docs/dsh-compatibility.md](docs/dsh-compatibility.md).
 
 | `@nechao/dsh-mcp-apps` | Requires DSH |
 | :--- | :--- |
-| `0.4.x` (this fork) | `^0.2.2-rc.5` (`>=0.2.2-rc.5 <0.3.0`) |
+| `0.4.3+` (this fork) | `^0.4.0-rc.1` (`>=0.4.0-rc.1 <0.5.0`) |
+| `0.2.5` – `0.4.2` (this fork) | `^0.2.2-rc.5` (`>=0.2.2-rc.5 <0.3.0`) |
 | Upstream `dsh-mcp-apps` `0.2.2` – `0.2.4` | `^0.1.7-rc.2` (`>=0.1.7-rc.2 <0.2.0`) |
 | Upstream `dsh-mcp-apps` `<= 0.2.1` | `0.1.5-rc.x` |
 
@@ -70,15 +71,15 @@ Compared against `@deepseek-ai/dsh-mcp-client` `0.2.2-rc.5`.
 **From npmjs (recommended):**
 
 ```bash
-pnpm dlx @deepseek-ai/dsh@0.2.2-rc.5 plugin --profile web add @nechao/dsh-mcp-apps
+pnpm dlx @deepseek-ai/dsh@0.4.0-rc.1 plugin --profile web add @nechao/dsh-mcp-apps
 ```
 
-Then restart the `web` profile (`pnpm dlx @deepseek-ai/dsh@0.2.2-rc.5 web`). Verify that **Plugins → `@nechao/dsh-mcp-apps`** contains the built-in **MCP Servers** page.
+Then restart the `web` profile (`pnpm dlx @deepseek-ai/dsh@0.4.0-rc.1 web`). Verify that **Plugins → `@nechao/dsh-mcp-apps`** contains the built-in **MCP Servers** page.
 
 **From a downloaded release tarball (offline / pinned):**
 
 ```bash
-pnpm dlx @deepseek-ai/dsh@0.2.2-rc.5 plugin --profile web add ./nechao-dsh-mcp-apps-0.4.2.tgz
+pnpm dlx @deepseek-ai/dsh@0.4.0-rc.1 plugin --profile web add ./nechao-dsh-mcp-apps-0.4.3.tgz
 ```
 
 The exact tarball name is shown on the GitHub Release; replace the version with the file you downloaded.
@@ -116,7 +117,7 @@ See [docs/configuration.md](docs/configuration.md) for `stdio`, `${VAR}` secrets
 
 ### 3. Run & verify
 
-If you added servers via YAML, restart DSH (`pnpm dlx @deepseek-ai/dsh@0.2.2-rc.5 web`). Then call a tool whose definition declares `_meta.ui.resourceUri` (`ui://...`) — it renders inline with an **Interactive App** badge.
+If you added servers via YAML, restart DSH (`pnpm dlx @deepseek-ai/dsh@0.4.0-rc.1 web`). Then call a tool whose definition declares `_meta.ui.resourceUri` (`ui://...`) — it renders inline with an **Interactive App** badge.
 
 | Elicitation overlay (`form` / `url`) | Server status, tasks & OAuth |
 | :---: | :---: |
@@ -170,7 +171,7 @@ For full internals (CSP synthesis, handshake buffering, tool fingerprinting, ant
 - **App button does nothing**: `allowAppToolCalls` defaults to `'deny'`. Set `'approve'` (requires an active agent turn) or `'allow'` (YAML only).
 - **Remote connection rejected**: Plain `http://` is loopback-only (`localhost`, `127.0.0.1`, `::1`); use `https://` elsewhere.
 - **Duplicate plugin crash on load**: Remove any legacy `- insert:` block for `dsh-mcp-apps` (see [Migrating from 0.2.2 or Earlier](docs/configuration.md#migrating-from-022-or-earlier)) and verify with `pnpm dlx @deepseek-ai/dsh@0.2.1-rc.5 --profile web --dump-config`.
-- **Peer incompatibility error**: `0.2.5+` requires DSH `^0.2.1-rc.5`; match your plugin and DSH versions using the table above.
+- **Peer incompatibility error**: `0.4.3+` requires DSH `^0.4.0-rc.1`; match your plugin and DSH versions using the table above.
 - **OAuth popup fails**: sign-in completes against a loopback listener on this machine by default, so it only works from a browser on the DSH host; set `externalUrl` in YAML when using DSH from another device, and keep it reachable by that browser. PKCE verifiers expire after 10 minutes. Clear `~/.dsh/mcp-apps/oauth/<server>.json` if the callback address changed.
 
 ## Development & Testing

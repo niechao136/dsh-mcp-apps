@@ -202,7 +202,7 @@ Because `0.2.3+` automatically inserts `id: mcp-apps`, keeping an old `- insert:
 
 ## Fork enhancements: MCP skills, instructions, and App artifacts
 
-Target baseline: DSH `0.2.2-rc.5`.
+Target baseline: DSH `0.4.0-rc.1`.
 
 ### MCP skills auto-import (SEP-2640)
 

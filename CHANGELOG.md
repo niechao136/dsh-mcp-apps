@@ -4,6 +4,13 @@ All notable changes to this project are documented in this file.
 
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 
+## [0.4.3] - 2026-12-28
+
+- Support DSH `0.4.0-rc.1` (peer range `^0.4.0-rc.1`, Cordis `^4.3.0`, React 19.3 client runtime).
+- Update host contract tests for the `HostConnectionService` constructor and its required `connection:authentication` service.
+- Parameterize the packaged smoke test DSH version (`DSH_VERSION`, default `0.4.0-rc.1`); verified install, tool advertisement, iframe render, reverse tool call, and restart against `0.4.0-rc.1`.
+- Require Node.js `^24.22.3 || >=26.13.1`, matching DSH `0.4.0-rc.1`.
+
 ## [0.4.2] - 2026-12-23
 
 ### Changed

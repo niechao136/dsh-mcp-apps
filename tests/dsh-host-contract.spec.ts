@@ -1,5 +1,5 @@
 import { Context } from '@deepseek-ai/cordis'
-import { HostConnectionService, type ConnectionFetchRoute } from '@deepseek-ai/dsh-client-connection'
+import { ConnectionAuthentication, HostConnectionService, type ConnectionFetchRoute } from '@deepseek-ai/dsh-client-connection'
 import { afterEach, describe, expect, it, vi } from 'vitest'
 import { apply, name, inject } from '../src/index'
 import type { Config } from '../src/config'
@@ -109,12 +109,6 @@ describe('DSH host contracts', () => {
         return () => {}
       }),
     }
-    const browserAuth = {
-      isAuthenticated: () => true,
-      authorizeIndex: () => true,
-      authenticatedUrl: (url: string) => url,
-    }
-
     const baseProviders = {
       name: 'base-contract-providers',
       apply(ctx: Context) {
@@ -127,7 +121,8 @@ describe('DSH host contracts', () => {
       name: 'connection-contract-provider',
       inject: ['credentials'],
       apply(ctx: Context) {
-        connection = new HostConnectionService(ctx, [], browserAuth as any)
+        new ConnectionAuthentication(ctx)
+        connection = new HostConnectionService(ctx, [])
       },
     }
     const feature = { name, inject, apply: (ctx: Context) => apply(ctx, config) }
@@ -187,12 +182,6 @@ describe('DSH host contracts', () => {
         return () => {}
       }),
     }
-    const browserAuth = {
-      isAuthenticated: () => true,
-      authorizeIndex: () => true,
-      authenticatedUrl: (url: string) => url,
-    }
-
     // Deliberately no `webServer` provider anywhere in this tree: a headless
     // DSH host (no browser, no HTTP server) still needs host-side MCP tools
     // to register, and the plugin's own `inject` list must not require a
@@ -208,7 +197,8 @@ describe('DSH host contracts', () => {
       name: 'headless-connection-provider',
       inject: ['credentials'],
       apply(ctx: Context) {
-        connection = new HostConnectionService(ctx, [], browserAuth as any)
+        new ConnectionAuthentication(ctx)
+        connection = new HostConnectionService(ctx, [])
       },
     }
     const feature = { name, inject, apply: (ctx: Context) => apply(ctx, config) }

@@ -1,6 +1,6 @@
 {
   "name": "@nechao/dsh-mcp-apps",
-  "version": "0.4.2",
+  "version": "0.4.3",
   "description": "Universal MCP Apps Host & UI Plugin for DeepSeek Harness (DSH)",
   "keywords": [
     "deepseek",
@@ -58,7 +58,7 @@
     "icon.svg"
   ],
   "engines": {
-    "node": ">=22.0.0"
+    "node": "^24.22.3 || >=26.13.1"
   },
   "packageManager": "pnpm@11.22.0",
   "icon": "./icon.svg",
@@ -72,28 +72,28 @@
   },
   "dependencies": {
     "@deepseek-ai/schemastery": "^3.18.1",
+    "@modelcontextprotocol/core": "^2.6.0",
     "@modelcontextprotocol/ext-apps": "^1.7.5",
     "@modelcontextprotocol/sdk": "^1.29.0",
-    "zod": "^4.6.5",
-    "@modelcontextprotocol/core": "^2.6.0"
+    "zod": "^4.6.5"
   },
   "peerDependencies": {
-    "@deepseek-ai/cordis": "^4.0.2",
-    "@deepseek-ai/dsh-agent": "^0.2.2-rc.5",
-    "@deepseek-ai/dsh-client-connection": "^0.2.2-rc.5",
-    "@deepseek-ai/dsh-client-ui-plugin-manager": "^0.2.2-rc.5",
-    "@deepseek-ai/dsh-client-ui-tool": "^0.2.2-rc.5",
-    "@deepseek-ai/dsh-llm": "^0.2.2-rc.5",
-    "@deepseek-ai/dsh-subprocess": "^0.2.2-rc.5",
-    "@deepseek-ai/dsh-user-approval": "^0.2.2-rc.5",
-    "@deepseek-ai/dsh-skill": "^0.2.2-rc.5",
-    "@deepseek-ai/dsh-system-prompt": "^0.2.2-rc.5",
-    "@deepseek-ai/dsh-client-ui-chat": "^0.2.2-rc.5",
-    "@deepseek-ai/dsh-client-ui-conversation": "^0.2.2-rc.5",
-    "@deepseek-ai/dsh-client-ui-sidebar-right": "^0.2.2-rc.5",
-    "@deepseek-ai/dsh-client-resources": "^0.2.2-rc.5",
-    "@deepseek-ai/dsh-client-ui-slots": "^0.2.2-rc.5",
-    "@deepseek-ai/dsh-api-session-controller": "^0.2.2-rc.5"
+    "@deepseek-ai/cordis": "^4.3.0",
+    "@deepseek-ai/dsh-agent": "^0.4.0-rc.1",
+    "@deepseek-ai/dsh-api-session-controller": "^0.4.0-rc.1",
+    "@deepseek-ai/dsh-client-connection": "^0.4.0-rc.1",
+    "@deepseek-ai/dsh-client-resources": "^0.4.0-rc.1",
+    "@deepseek-ai/dsh-client-ui-chat": "^0.4.0-rc.1",
+    "@deepseek-ai/dsh-client-ui-conversation": "^0.4.0-rc.1",
+    "@deepseek-ai/dsh-client-ui-plugin-manager": "^0.4.0-rc.1",
+    "@deepseek-ai/dsh-client-ui-sidebar-right": "^0.4.0-rc.1",
+    "@deepseek-ai/dsh-client-ui-slots": "^0.4.0-rc.1",
+    "@deepseek-ai/dsh-client-ui-tool": "^0.4.0-rc.1",
+    "@deepseek-ai/dsh-llm": "^0.4.0-rc.1",
+    "@deepseek-ai/dsh-skill": "^0.4.0-rc.1",
+    "@deepseek-ai/dsh-subprocess": "^0.4.0-rc.1",
+    "@deepseek-ai/dsh-system-prompt": "^0.4.0-rc.1",
+    "@deepseek-ai/dsh-user-approval": "^0.4.0-rc.1"
   },
   "peerDependenciesMeta": {
     "@deepseek-ai/dsh-agent": {
@@ -131,34 +131,34 @@
     }
   },
   "devDependencies": {
-    "@deepseek-ai/cordis": "4.0.5",
-    "@deepseek-ai/dsh-agent": "0.2.2-rc.5",
-    "@deepseek-ai/dsh-client-connection": "0.2.2-rc.5",
-    "@deepseek-ai/dsh-client-ui-tool": "0.2.2-rc.5",
-    "@deepseek-ai/dsh-llm": "0.2.2-rc.5",
-    "@deepseek-ai/dsh-llm-mock-server": "0.2.2-rc.5",
-    "@deepseek-ai/dsh-subprocess": "0.2.2-rc.5",
-    "@deepseek-ai/dsh-user-approval": "0.2.2-rc.5",
+    "@deepseek-ai/cordis": "4.3.0",
+    "@deepseek-ai/dsh-agent": "0.4.0-rc.1",
+    "@deepseek-ai/dsh-api-session-controller": "0.4.0-rc.1",
+    "@deepseek-ai/dsh-client-connection": "0.4.0-rc.1",
+    "@deepseek-ai/dsh-client-resources": "0.4.0-rc.1",
+    "@deepseek-ai/dsh-client-ui-chat": "0.4.0-rc.1",
+    "@deepseek-ai/dsh-client-ui-conversation": "0.4.0-rc.1",
+    "@deepseek-ai/dsh-client-ui-plugin-manager": "0.4.0-rc.1",
+    "@deepseek-ai/dsh-client-ui-sidebar-right": "0.4.0-rc.1",
+    "@deepseek-ai/dsh-client-ui-slots": "0.4.0-rc.1",
+    "@deepseek-ai/dsh-client-ui-tool": "0.4.0-rc.1",
+    "@deepseek-ai/dsh-llm": "0.4.0-rc.1",
+    "@deepseek-ai/dsh-llm-mock-server": "0.4.0-rc.1",
+    "@deepseek-ai/dsh-skill": "0.4.0-rc.1",
+    "@deepseek-ai/dsh-subprocess": "0.4.0-rc.1",
+    "@deepseek-ai/dsh-system-prompt": "0.4.0-rc.1",
+    "@deepseek-ai/dsh-user-approval": "0.4.0-rc.1",
     "@playwright/test": "1.57.0",
     "@types/jsdom": "^30.0.0",
     "@types/node": "^22.15.0",
-    "@types/react": "^18.3.1",
-    "@types/react-dom": "^18.3.1",
+    "@types/react": "^19.3.4",
+    "@types/react-dom": "^19.3.0",
     "jsdom": "^30.1.1",
-    "react": "^18.3.1",
-    "react-dom": "^18.3.1",
+    "react": "^19.3.1",
+    "react-dom": "^19.3.1",
     "tsdown": "^0.15.0",
     "typescript": "^5.8.0",
-    "vitest": "^3.0.0",
-    "@deepseek-ai/dsh-client-ui-plugin-manager": "0.2.2-rc.5",
-    "@deepseek-ai/dsh-skill": "0.2.2-rc.5",
-    "@deepseek-ai/dsh-system-prompt": "0.2.2-rc.5",
-    "@deepseek-ai/dsh-client-ui-chat": "0.2.2-rc.5",
-    "@deepseek-ai/dsh-client-ui-conversation": "0.2.2-rc.5",
-    "@deepseek-ai/dsh-client-ui-sidebar-right": "0.2.2-rc.5",
-    "@deepseek-ai/dsh-client-resources": "0.2.2-rc.5",
-    "@deepseek-ai/dsh-client-ui-slots": "0.2.2-rc.5",
-    "@deepseek-ai/dsh-api-session-controller": "0.2.2-rc.5"
+    "vitest": "^3.0.0"
   },
   "license": "MIT"
 }

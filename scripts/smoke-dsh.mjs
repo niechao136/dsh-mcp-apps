@@ -18,9 +18,10 @@ if (!tarball) {
   console.error('Usage: node scripts/smoke-dsh.mjs <packed-plugin.tgz> [--policy=allow|deny|approve]')
   process.exit(2)
 }
+const dshVersion = process.env.DSH_VERSION ?? '0.4.0-rc.1'
 const policy = process.argv.find(arg => arg.startsWith('--policy='))?.split('=')[1] ?? 'allow'
 if (!['allow', 'deny', 'approve'].includes(policy)) throw new Error(`Unsupported policy: ${policy}`)
-// DSH 0.2.2 rejects app-message approvals once the Turn has settled (there is no
+// DSH rejects app-message approvals once the Turn has settled (there is no
 // open turn to attach consent to), and a successful message would start a new
 // scripted Turn. Exercise the rejection path by default so every tool policy
 // still verifies the fixture independently.
@@ -85,7 +86,7 @@ async function appendPluginConfig(defaultTimeoutMs = 30_000) {
 }
 function startDsh(port) {
   const output = createWriteStream(dshLogs, { flags: 'a' })
-  dsh = spawn('pnpm', ['dlx', '@deepseek-ai/dsh@0.2.2-rc.5', 'web', '--no-open', '--port', String(port)], {
+  dsh = spawn('pnpm', ['dlx', `@deepseek-ai/dsh@${dshVersion}`, 'web', '--no-open', '--port', String(port)], {
     cwd: work,
     env: {
       ...process.env,
@@ -236,10 +237,10 @@ try {
   })
 
   const installEnv = { ...process.env, DSH_HOME: dshHome }
-  run('pnpm', ['dlx', '@deepseek-ai/dsh@0.2.2-rc.5', 'plugin', '--profile', 'web', 'add', tarball], { env: installEnv })
-  run('pnpm', ['dlx', '@deepseek-ai/dsh@0.2.2-rc.5', 'plugin', '--profile', 'web', 'add', seedPluginDirectory], { env: installEnv })
+  run('pnpm', ['dlx', `@deepseek-ai/dsh@${dshVersion}`, 'plugin', '--profile', 'web', 'add', tarball], { env: installEnv })
+  run('pnpm', ['dlx', `@deepseek-ai/dsh@${dshVersion}`, 'plugin', '--profile', 'web', 'add', seedPluginDirectory], { env: installEnv })
   await appendPluginConfig()
-  const configDump = spawnSync('pnpm', ['dlx', '@deepseek-ai/dsh@0.2.2-rc.5', '--profile', 'web', '--dump-config'], {
+  const configDump = spawnSync('pnpm', ['dlx', `@deepseek-ai/dsh@${dshVersion}`, '--profile', 'web', '--dump-config'], {
     cwd: work, env: installEnv, encoding: 'utf8',
   })
   if (configDump.status !== 0) throw new Error(`DSH --dump-config failed: ${configDump.stderr}`)
@@ -402,7 +403,7 @@ try {
       await frame.locator('text=Refreshed: 1 / clear in Nairobi').waitFor({ timeout: 20_000 })
       log('approve policy executed after accepting the actual DSH approval prompt')
     } else if (outcome === 'idle') {
-      // DSH 0.2.2 refuses interactive approval once a Turn has settled; the
+      // DSH refuses interactive approval once a Turn has settled; the
       // sidebar view is intentionally opened from the settled Turn artifact.
       const reason = await frame.locator('#refresh-result').textContent()
       if (!reason?.includes('Cannot request approval while agent')) throw new Error(`Unexpected approval rejection: ${reason}`)
@@ -503,7 +504,7 @@ try {
 
   console.log(JSON.stringify({
     result: 'passed',
-    dshVersion: '0.2.2-rc.5',
+    dshVersion,
     policy,
     installedPackagePath,
     fixtureEvents: await readEvents(),
